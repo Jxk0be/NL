@@ -1,0 +1,128 @@
+import { assertEquals } from 'jsr:@std/assert@1'
+import { desiredRoles, divisionRolePlan, FIXED_ROLE_SPECS, oldestRoleNamed, roleDiff, teamChannelName, teamChannelOverwrites, teamRolePlacement, teamVoiceChannelName, teamVoiceOverwrites, type FixedRoles } from './plan.ts'
+
+// Matches the real server: bot 7, admin 6, caster 5, captain 4, player 3, free agent 2, new team role 1.
+const guildRoles = [
+  { id: '100', position: 0 }, // @everyone
+  { id: '107', position: 7 },
+  { id: '106', position: 6 },
+  { id: '105', position: 5 },
+  { id: '104', position: 4 },
+  { id: '103', position: 3 },
+  { id: '102', position: 2 },
+  { id: '101', position: 1 },
+]
+
+Deno.test('a new team role moves directly above Player', () => {
+  assertEquals(teamRolePlacement(guildRoles, '101', '103', '104'), [
+    { id: '102', position: 1 },
+    { id: '103', position: 2 },
+    { id: '101', position: 3 },
+  ])
+})
+
+Deno.test('a team role already between Player and Captain stays put', () => {
+  const placed = guildRoles.map((r) => ({ ...r, position: { '101': 3, '102': 1, '103': 2 }[r.id] ?? r.position }))
+  assertEquals(teamRolePlacement(placed, '101', '103', '104'), [])
+})
+
+Deno.test('a team role above Captain is moved down', () => {
+  const high = guildRoles.map((r) => (r.id === '101' ? { ...r, position: 5 } : r.id === '105' ? { ...r, position: 1 } : r))
+  // order by position: 105(1),102(2),103(3),104(4),101(5),106,107 -> 105,102,103,101,104,106,107
+  assertEquals(teamRolePlacement(high, '101', '103', '104'), [{ id: '101', position: 4 }, { id: '104', position: 5 }])
+})
+
+const fixed: FixedRoles = { captain: 'cap', free_agent: 'fa', admin: 'adm', staff: 'stf', caster: 'cst', integrity: 'int', player: 'ply' }
+const base = { teamRoleId: null, isCaptain: false, isFreeAgent: false, profileComplete: true, banned: false, staffRoles: [] }
+
+Deno.test('rostered captain gets team, player and captain roles', () => {
+  assertEquals([...desiredRoles({ ...base, teamRoleId: 't1', isCaptain: true }, fixed)].sort(), ['cap', 'ply', 't1'])
+})
+
+Deno.test('free agents need a complete profile and no ban', () => {
+  assertEquals([...desiredRoles({ ...base, isFreeAgent: true }, fixed)], ['fa'])
+  assertEquals([...desiredRoles({ ...base, isFreeAgent: true, profileComplete: false }, fixed)], [])
+  assertEquals([...desiredRoles({ ...base, isFreeAgent: true, banned: true }, fixed)], [])
+})
+
+Deno.test('staff roles: Admin (owner) gets RL Admin + RL Staff, Staff (admin) only RL Staff', () => {
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['owner'] }, fixed)], ['adm', 'stf'])
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['admin'] }, fixed)], ['stf'])
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['caster'] }, fixed)], ['cst'])
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['admin', 'caster'] }, fixed)], ['stf', 'cst'])
+})
+
+Deno.test('Integrity Director gets only its own role (not RL Staff)', () => {
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['integrity'] }, fixed)], ['int'])
+  assertEquals([...desiredRoles({ ...base, staffRoles: ['admin', 'integrity'] }, fixed)], ['stf', 'int'])
+  assertEquals(FIXED_ROLE_SPECS.integrity.name, 'Integrity Director')
+})
+
+Deno.test('FIXED_ROLE_SPECS names the RL Admin, Staff and Caster roles', () => {
+  assertEquals(FIXED_ROLE_SPECS.admin.name, 'RL Admin')
+  assertEquals(FIXED_ROLE_SPECS.staff.name, 'RL Staff')
+  assertEquals(FIXED_ROLE_SPECS.caster.name, 'RL Caster')
+})
+
+Deno.test('roleDiff only removes roles RL manages', () => {
+  const managed = new Set(['cap', 'fa', 'adm', 'stf', 'cst', 'ply', 't1', 't2'])
+  const diff = roleDiff(['booster', 'fa', 't2'], new Set(['t1', 'ply']), managed)
+  assertEquals(diff, { add: ['t1', 'ply'], remove: ['fa', 't2'] })
+  assertEquals(roleDiff(['t1', 'ply'], new Set(['t1', 'ply']), managed), { add: [], remove: [] })
+})
+
+Deno.test('team channel names', () => {
+  // Matches what Discord stored when tested on the real server.
+  assertEquals(teamChannelName('tV', 'Team Vectorize'), '【𝘁𝗩】𝗧𝗲𝗮𝗺-𝗩𝗲𝗰𝘁𝗼𝗿𝗶𝘇𝗲')
+  assertEquals(teamChannelName('ÉLT', 'Élite 2!'), '【𝗘𝗟𝗧】𝗘𝗹𝗶𝘁𝗲-𝟮')
+  assertEquals(teamChannelName('??', '!!'), 'team')
+  assertEquals(teamChannelName('AB', 'x'.repeat(60)).length <= 100, true)
+})
+
+Deno.test('team channel is hidden from everyone but the team, staff and the bot', () => {
+  const o = teamChannelOverwrites({ guildId: 'g', teamRoleId: 't', staffRoleId: 'a', botUserId: 'b' })
+  assertEquals(o[0], { id: 'g', type: 0, deny: '1024' })
+  assertEquals(o.map((x) => x.id), ['g', 't', 'a', 'b'])
+  assertEquals(o[3]?.type, 1)
+})
+
+Deno.test('team voice channel name keeps spaces and capitals', () => {
+  assertEquals(teamVoiceChannelName('tV', 'Team Vectorize'), '🔊 【tV】 Team Vectorize')
+  assertEquals(teamVoiceChannelName('', ''), '🔊 Team')
+  assertEquals(teamVoiceChannelName('AB', 'x'.repeat(200)).length <= 100, true)
+})
+
+Deno.test('team voice channel is private: hidden and no connect for everyone else', () => {
+  const o = teamVoiceOverwrites({ guildId: 'g', teamRoleId: 't', staffRoleId: 'a', botUserId: 'b' })
+  assertEquals(o[0], { id: 'g', type: 0, deny: String((1n << 10n) | (1n << 20n)) })
+  assertEquals(o.map((x) => x.id), ['g', 't', 'a', 'b'])
+  const team = BigInt(o[1]!.allow!)
+  for (const bit of [10n, 20n, 21n, 9n, 25n]) assertEquals((team & (1n << bit)) !== 0n, true)
+  // View Channel + Connect: without Connect, Discord refuses every later edit (50001).
+  assertEquals(o[3], { id: 'b', type: 1, allow: String((1n << 10n) | (1n << 20n)) })
+})
+
+Deno.test('oldestRoleNamed picks the oldest same-name role, ignoring case', () => {
+  const roles = [
+    { id: '1579936605022457988', name: 'Integrity Director' },
+    { id: '1579936604821127209', name: 'integrity director' },
+    { id: '1579936604900818985', name: 'Integrity Director' },
+    { id: '1', name: 'Captain' },
+  ]
+  assertEquals(oldestRoleNamed(roles, 'Integrity Director')?.id, '1579936604821127209')
+  assertEquals(oldestRoleNamed(roles, 'RL Admin'), undefined)
+})
+
+Deno.test('a rostered player gets the division role with the team role, never without one', () => {
+  assertEquals([...desiredRoles({ ...base, teamRoleId: 't1', divisionRoleId: 'd1' }, fixed)].sort(), ['d1', 'ply', 't1'])
+  assertEquals([...desiredRoles({ ...base, isFreeAgent: true, divisionRoleId: 'd1' }, fixed)], ['fa'])
+})
+
+Deno.test('division roles only in a running season with 2+ divisions', () => {
+  const d = (id: string, season_id: string, role: string | null = null) => ({ id, season_id, name: id, tier: 1, discord_role_id: role })
+  const ids = (p: ReturnType<typeof divisionRolePlan>) => [p.keep.map((x) => x.id), p.drop.map((x) => x.id)]
+  assertEquals(ids(divisionRolePlan([d('a', 's1')], new Set(['s1']))), [[], []]) // Season 1
+  assertEquals(ids(divisionRolePlan([d('a', 's2'), d('b', 's2', 'r')], new Set(['s2']))), [['a', 'b'], []])
+  assertEquals(ids(divisionRolePlan([d('a', 's2', 'r1'), d('b', 's2')], new Set())), [[], ['a']]) // ended, or a draft
+  assertEquals(ids(divisionRolePlan([d('a', 's2', 'r1')], new Set(['s2']))), [[], ['a']]) // the other one was deleted
+})

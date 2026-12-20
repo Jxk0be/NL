@@ -1,0 +1,462 @@
+@import 'tailwindcss';
+
+/*
+ * RL design tokens: "Bone & Ash". Ink background, ash surfaces, bone text, one violet accent (the
+ * glow in the RL logo).
+ * Use these utilities (bg-surface, text-muted, border-line, text-accent, bg-brand text-on-brand, ...)
+ * instead of raw hex values in components.
+ *  - accent (violet #B26BFF): only for live, the one primary/key action on a screen, and focus
+ *    rings. Violet fills always carry ink text (text-on-accent).
+ *  - brand (bone): the normal filled button (bg-brand text-on-brand = bone fill, ink text).
+ *  - win / loss: results and status only (a cool green and a warm clay, neither is violet).
+ *
+ * WCAG contrast of every text token on every surface (AA = 4.5:1 for body text):
+ *                  bg #0A0A0B  surface #121214  surface-2 #19191C  surface-3 #222226
+ *   text  #ECE7DE    16.07        15.19            14.24              12.87
+ *   muted #A29D95     7.34         6.94             6.51               5.88
+ *   faint #8D8983     5.69         5.38             5.04               4.56
+ *   accent #B26BFF    6.07         5.74             5.38               4.86
+ *   accent-strong     10.16         9.61             9.01               8.14
+ *   win   #6FCF97    10.41         9.84             9.23               8.34
+ *   loss  #F08A6C     8.06         7.62             7.15               6.46
+ *   ink on accent fill 6.07, ink on bone fill 16.07, ink on the rift foil 4.74 or more.
+ * The palette's faint #6E6A64 measured 3.68 / 3.48 / 3.26 / 2.95 (fails AA), so faint is lifted
+ * to #8D8983, the darkest gray of the same hue that passes AA on surface-3.
+ */
+@theme {
+  /* Surfaces (ink and ash) */
+  --color-bg: #0a0a0b;
+  --color-surface: #121214;
+  --color-surface-2: #19191c;
+  --color-surface-3: #222226;
+  --color-line: #2a2a2f;
+  --color-line-strong: #3a3a40;
+
+  /* Text: bone, ash, faint */
+  --color-text: #ece7de;
+  --color-muted: #a29d95;
+  --color-faint: #8d8983;
+
+  /* Accent: violet, from the logo's glow. Live, the primary action, focus rings. */
+  --color-accent: #b26bff;
+  --color-accent-strong: #d2a8ff;
+  --color-accent-dim: #4b2a7a;
+  --color-accent-soft: rgb(178 107 255 / 0.12);
+  --color-on-accent: #0a0a0b;
+
+  /* Bone fills with ink text (normal filled buttons, checked boxes, active pills) */
+  --color-brand: #ece7de;
+  --color-brand-strong: #d3ccc0;
+  --color-on-brand: #0a0a0b;
+
+  /* Status (sparingly) */
+  --color-win: #6fcf97;
+  --color-win-soft: rgb(111 207 151 / 0.12);
+  --color-loss: #f08a6c;
+  --color-loss-soft: rgb(240 138 108 / 0.12);
+  --color-live: #b26bff;
+
+  /* App shell (header, tab bar) and tracks */
+  --color-rail: #0d0d0f;
+  --color-chip: #19191c;
+  --color-track: #26262b;
+  /* Discord's brand blurple: only for "Continue with Discord" and the Discord chip. */
+  --color-discord: #5865f2;
+  /* Height of the sticky header (sticky page bars sit under it with top-topbar). */
+  --spacing-topbar: 60px;
+  /* Phone tab bar height (without the safe-area inset). */
+  --spacing-tabbar: 64px;
+
+  /* Type */
+  --font-sans: 'Manrope Variable', Manrope, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Shape: sharp corners (rounded-full stays round for avatars and dots) */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --shadow-panel: 0 1px 0 0 rgb(236 231 222 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.85);
+
+  /* Motion */
+  --animate-toast-in: toast-in 180ms ease-out;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/*
+ * Profile colors (a player's chosen accent on their public page; profiles.profile_color). Kept
+ * outside @theme: they're only referenced through var() at runtime, so Tailwind would drop them.
+ */
+:root {
+  --color-profile-red: #e8826c;
+  --color-profile-blue: #7ea6e0;
+  --color-profile-green: #6fcf97;
+  --color-profile-gold: #d5a945;
+  --color-profile-purple: #ad97e8;
+  --color-profile-teal: #5cc4b8;
+  /* Cracked-stone texture (tiny inline SVG, tiled). Bone cracks for dark grounds, ink for bone. */
+  --crack-bone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%23ECE7DE' stroke-opacity='.055' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 38l22 6 14-9 19 12 9 21 24 4M64 68l-6 19 9 15-4 22M88 72l17-12 21 3 13-14 21 4 20-9M126 63l5 24 18 10M149 97l-9 18 6 24-12 22M134 139l-24 3-15 17 4 21M95 159l-23-6-18 9-21-5-11 12M54 162l-3-26 13-14M33 158L18 134 0 128M122 0l4 18-8 15M171 120l9 4'/%3E%3C/svg%3E");
+  --crack-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%230A0A0B' stroke-opacity='.14' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 38l22 6 14-9 19 12 9 21 24 4M64 68l-6 19 9 15-4 22M88 72l17-12 21 3 13-14 21 4 20-9M126 63l5 24 18 10M149 97l-9 18 6 24-12 22M134 139l-24 3-15 17 4 21M95 159l-23-6-18 9-21-5-11 12M54 162l-3-26 13-14M33 158L18 134 0 128M122 0l4 18-8 15M171 120l9 4'/%3E%3C/svg%3E");
+}
+
+/* Scores and stats: JetBrains Mono with tabular figures. Wins over font-heading / eyebrow. */
+@utility tnum {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Small tracked caps used for labels and eyebrows. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Display headings: Big Shoulders Display, heavy, uppercase. */
+@utility font-heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Eyebrow with a short gold hairline in front (the text keeps its own color). */
+@utility eyebrow-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  &::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    flex: none;
+    background: var(--color-accent);
+  }
+}
+
+/*
+ * Chamfer: one cut corner (top right) on cards, buttons and tiles. The element is clipped and a
+ * hairline is drawn along the cut so the border follows it. Set --cut for the size and
+ * --chamfer-line to the element's border color (default: line). The element must be positioned
+ * (add `relative` unless it is already absolute/fixed). Clipping hides outside focus
+ * outlines, so chamfered controls use the inset `ring-focus` style instead.
+ */
+@utility chamfer {
+  --cut: 12px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--cut);
+    height: var(--cut);
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom left,
+      transparent calc(50% - 0.75px),
+      var(--chamfer-line, var(--color-line)) calc(50% - 0.75px),
+      var(--chamfer-line, var(--color-line)) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+  }
+}
+@utility chamfer-sm {
+  --cut: 8px;
+}
+
+/* Calling card rarity metals: gold foil and violet, shared by RarityTag and the filter chips. */
+@utility rarity-legendary {
+  --edge: linear-gradient(180deg, #fff3c9, #a8761c 60%, #ffe08a);
+  --face: linear-gradient(100deg, #c08a27, #f3cf72 28%, #fff0bd 46%, #e2b24a 64%, #b98223);
+  --ink: var(--color-on-accent);
+}
+@utility rarity-epic {
+  --edge: linear-gradient(100deg, #d9c5ff, #7a4fe0 45%, #c3a4ff);
+  --face: linear-gradient(100deg, #1d1236, #3d2279 55%, #24154a);
+  --ink: #e6d9ff;
+}
+/* Rift foil: the brand's violet energy for the Playoffs button and the current season step (the
+   rarity metals above stay for calling cards). Ink text reads 4.74:1 or more on every stop. */
+@utility rift-foil {
+  --edge: linear-gradient(180deg, #ecdcff, #7b2ff0 60%, #d7b4ff);
+  --face: linear-gradient(100deg, #9a52ff, #b26bff 28%, #e6d2ff 46%, #c18cff 64%, #9a52ff);
+  --ink: var(--color-on-accent);
+}
+/* The same metal on a plain bordered box. */
+@utility rarity-chip {
+  border-color: transparent;
+  background:
+    var(--face) padding-box,
+    var(--edge) border-box;
+  color: var(--ink);
+}
+
+/* Inset focus ring for clipped (chamfered) controls: accent ring with an ink gap inside. */
+@utility ring-focus {
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--color-accent),
+      inset 0 0 0 4px var(--color-bg);
+  }
+}
+
+/* Cracked-stone texture for heroes, empty states and highlighted cards. */
+@utility texture-crack {
+  background-image: var(--crack-bone);
+  background-size: 180px 180px;
+}
+
+/* The same cracks in ink, for bone-filled bands. */
+@utility texture-crack-ink {
+  background-image: var(--crack-ink);
+  background-size: 180px 180px;
+}
+
+/* Inline text links: bone with a quiet hairline underline that brightens on hover (never gold). */
+@utility link {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* Hover affordance for links whose text is styled elsewhere (names, rows, titles). */
+@utility link-hover {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+}
+
+/* 1px top hairline; gold by default (needs the viewer's action), set --card-accent for neutral. */
+@utility card-accent {
+  border-top: 1px solid var(--card-accent, var(--color-accent));
+}
+
+/* Giant page titles. */
+@utility title-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+/* Inline rich text inside rulebook rules and callouts. */
+@utility rule-prose {
+  & strong {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  & a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+  }
+  & code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+}
+
+/* Print: clean black on white, no site chrome. */
+/*
+ * Motion for page changes (App.vue / AdminLayout <Transition name="page">) and for content
+ * replacing the loader (UiLoadGate, <Transition name="reveal">). Reduced motion turns both off
+ * through the global rule in the base layer.
+ */
+.page-enter-active {
+  transition:
+    opacity 220ms ease-out,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-leave-active {
+  transition: opacity 90ms ease-in;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+.reveal-enter-active {
+  transition:
+    opacity 200ms ease-out,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-leave-active {
+  transition: opacity 70ms ease-in;
+}
+.reveal-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.reveal-leave-to {
+  opacity: 0;
+}
+
+/*
+ * Hero entrance: add `rise` to each hero line and stagger with style="--rise-delay: 120ms".
+ * Scroll reveal: the v-reveal directive (directives/reveal.ts) adds `reveal`, then `is-revealed`.
+ */
+.rise {
+  animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 600ms ease-out,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-from,
+  .reveal-enter-from,
+  .reveal {
+    transform: none;
+  }
+  .rise {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: none !important;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    /* No page scrollbar (owner decision); scrolling works as usual. Inner scroll areas keep theirs. */
+    scrollbar-width: none;
+  }
+  /* Safari before 18.2 */
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+    min-height: 100dvh;
+  }
+
+  /* /overlay/*: OBS shows only what's drawn. A dark color-scheme would paint its own backdrop. */
+  html.stream-overlay {
+    color-scheme: normal;
+    overflow: hidden;
+  }
+  html.stream-overlay,
+  html.stream-overlay body {
+    background: transparent;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Everything you can press shows the hand cursor (Tailwind leaves buttons on the plain arrow). */
+  :is(button, summary, select, [role='button'], [role='tab'], [role='menuitem'], [type='checkbox'], [type='radio']):not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Records, scores and table headings never break ("6–2" must not become "6–" over "2"). For a
+     whole sentence in tnum, add whitespace-normal. */
+  :where(.tnum, thead th) {
+    white-space: nowrap;
+  }
+
+  ::selection {
+    background: rgb(178 107 255 / 0.32);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
