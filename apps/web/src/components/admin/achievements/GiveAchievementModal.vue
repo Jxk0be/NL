@@ -6,7 +6,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiModal from '@/components/ui/UiModal.vue'
 import { loadHolders, type AchievementAdmin, type AdminAchievement, type Holder } from '@/composables/useAchievementAdmin'
-import { searchAccounts } from '@/composables/useImportedPlayers'
+import { searchAccounts } from '@/composables/useAccountSearch'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 

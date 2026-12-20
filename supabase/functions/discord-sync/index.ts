@@ -21,7 +21,6 @@ import { postAllGuides, siteUrl } from './guides.ts'
 import { postAnnouncementNow, postCustomAnnouncement, previewAnnouncements } from '../_shared/announcement_flow.ts'
 import type { AnnouncementKey } from '../_shared/announcements.ts'
 import { banTeamFromDiscord, emptyStats, ensureSettings, fullResync, kickFromDiscord, logError, removeTeamDiscord, stripLeagueRoles, syncDivisions, syncTeam, syncUser, type SyncEnv } from './sync.ts'
-import { advanceMatch, bumpQueueBoard, postMissingMatches } from '../_shared/eights_flow.ts'
 import { loadChannels } from '../_shared/match_data.ts'
 import { syncPoll } from '../_shared/availability_flow.ts'
 import { syncVeto } from '../_shared/veto_flow.ts'
@@ -264,23 +263,9 @@ Deno.serve(async (req) => {
         }
         case 'eights_tick':
         case 'eights_changed':
-        case 'eights_votes_closed': {
-          // pg_cron (eights_tick, every 15s): redraw 8s matches whose vote closed or whose draft pick
-          // timed out and move players once their teams are final, then keep the queue post the
-          // newest message in #lf-8s (someone may have chatted). The other two names are older.
-          const channels = await loadChannels(env.db)
-          for (const id of (body.match_ids as string[] | undefined) ?? []) {
-            await advanceMatch(env.db, id, channels).catch((err) => logError(env.db, action, { match_id: id }, err))
-          }
-          // Console only, like the bump below: this runs every 15s.
-          await postMissingMatches(env.db, channels).catch((err) => console.error('8s missing match post failed', err))
-          if (channels.eights) {
-            // Not logged to discord_sync_errors: this runs every 15s and would flood it. The
-            // scheduler's 5-minute board pass runs the same bump and logs a failure there.
-            await bumpQueueBoard(env.db, channels.eights).catch((err) => console.error('8s queue board failed', err))
-          }
+        case 'eights_votes_closed':
+          // RL has no 8s (migration remove_eights stopped the tick). Answer a late call quietly.
           break
-        }
         case 'availability_changed':
           // Someone answered a match's availability poll.
           await syncPoll(env.db, String(body.match_id), siteUrl())

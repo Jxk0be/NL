@@ -99,7 +99,7 @@ const selectClass = 'h-9 min-w-0 border border-line-strong bg-surface-2 px-2 tex
 
     <section aria-labelledby="veto-pool" class="chamfer relative border border-line bg-surface p-4 sm:p-5">
       <h3 id="veto-pool" class="font-heading text-xl">Maps in the veto</h3>
-      <p class="mt-1 text-sm text-muted">Untick a map to keep it out of vetoes. It stays in the mode for 8s.</p>
+      <p class="mt-1 text-sm text-muted">Untick a map to keep it out of vetoes. It stays in the mode.</p>
       <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <fieldset v-for="m in modes" :key="m.id">
           <legend class="eyebrow mb-2 text-muted">{{ m.name }}</legend>

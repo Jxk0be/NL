@@ -5,7 +5,6 @@ import LevelBadge from '@/components/achievements/LevelBadge.vue'
 import CallingCard from '@/components/cards/CallingCard.vue'
 import PlayerHero from '@/components/players/PlayerHero.vue'
 import EmergencySubInvitesCard from '@/components/profile/EmergencySubInvitesCard.vue'
-import ImportedClaimCard from '@/components/profile/ImportedClaimCard.vue'
 import InvitesCard from '@/components/profile/InvitesCard.vue'
 import ProfileCustomizeForm from '@/components/profile/ProfileCustomizeForm.vue'
 import ProfileForm from '@/components/profile/ProfileForm.vue'
@@ -22,7 +21,6 @@ import { useLevelInfo } from '@/composables/useAchievements'
 import { resolveCallingCard } from '@/composables/useCallingCards'
 import { useTeamDiscordPresence } from '@/composables/useDiscordPresence'
 import { useMyEmergencySubRequests } from '@/composables/useEmergencySubs'
-import { useMyImportedClaims } from '@/composables/useImportedClaims'
 import { useMyInvites } from '@/composables/useInvites'
 import { useReady } from '@/composables/useReady'
 import { useTeam } from '@/composables/useTeams'
@@ -36,7 +34,6 @@ const { season: activeSeason } = useActiveSeason()
 const toast = useToast()
 const invites = useMyInvites()
 const esubs = useMyEmergencySubRequests()
-const claims = useMyImportedClaims()
 // Captains and co-captains get a reminder about teammates who aren't in the Discord (rule 3.13).
 const captainTeamId = computed(() => (auth.team && (auth.team.isCaptain || auth.team.isCoCaptain) ? auth.team.id : null))
 const { team: myTeam, loading: teamLoading } = useTeam(captainTeamId)
@@ -44,7 +41,7 @@ const { status: discordStatus, loading: discordLoading } = useTeamDiscordPresenc
 const { level, loading: levelLoading } = useLevelInfo(() => auth.user?.id)
 // Invite cards sit above the forms; wait for them so the forms don't jump down.
 const ready = useReady(
-  () => invites.loading.value || esubs.loading.value || claims.loading.value || teamLoading.value || discordLoading.value || levelLoading.value,
+  () => invites.loading.value || esubs.loading.value || teamLoading.value || discordLoading.value || levelLoading.value,
 )
 
 const p = computed(() => auth.profile)
@@ -126,7 +123,6 @@ const tabs = [
       <TeamDiscordAlert v-if="myTeam" title="Reminder for your team" :status="discordStatus" :roster="myTeam.roster" can-manage />
       <InvitesCard :state="invites" />
       <EmergencySubInvitesCard :state="esubs" />
-      <ImportedClaimCard :state="claims" />
 
       <UiTabs v-model="tab" :tabs="tabs" label="Profile sections" hash-sync>
         <template #default="{ active }">

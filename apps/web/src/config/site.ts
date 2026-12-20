@@ -6,8 +6,6 @@ export const site = {
   wordmark: ['Rift', 'League'],
   tagline: 'Competitive Call of Duty for NA players, Gold to Iridescent.',
   discordInviteUrl: import.meta.env.VITE_DISCORD_INVITE_URL,
-  /** #lf-8s channel link for the /8s page (falls back to the invite). */
-  discordEightsUrl: import.meta.env.VITE_DISCORD_EIGHTS_URL || import.meta.env.VITE_DISCORD_INVITE_URL,
   /** RL Discord server id (optional): channel links are https://discord.com/channels/<guild>/<channel>. */
   discordGuildId: import.meta.env.VITE_DISCORD_GUILD_ID || '',
   leagueTimezone: 'America/New_York',
@@ -36,7 +34,6 @@ export type NavIcon =
   | 'rules'
   | 'audit'
   | 'standings'
-  | 'eights'
   | 'pickem'
   | 'compare'
   | 'records'
@@ -110,7 +107,6 @@ export const navGroups: readonly NavGroup[] = [
   {
     label: 'Play',
     items: [
-      { label: '8s', hint: 'Casual 4v4 pick-ups with ranks', to: '/8s', icon: 'eights' },
       { label: "Pick'em", hint: 'Call the winners, free to enter', to: '/pickem', icon: 'pickem' },
     ],
   },

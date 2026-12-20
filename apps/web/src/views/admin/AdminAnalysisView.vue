@@ -150,7 +150,7 @@ const kindNote = (r: AnalysisRow) =>
               It's advice for staff, not a ruling: tiers describe skill only and never place a team in a division.
             </p>
             <p>
-              Stats come from caster stat sheets and the imported Season 1 stats, for confirmed, counted, regular-season and playoff matches.
+              Stats come from caster stat sheets, for confirmed, counted, regular-season and playoff matches.
               There's no damage stat: casters enter kills and deaths only. Ratios are always worked out from summed kills, deaths and maps.
               Stats follow the account, so team and name changes keep one history.
             </p>

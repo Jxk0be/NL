@@ -65,17 +65,6 @@ export const COMMANDS: CommandDefinition[] = [
     ],
   },
   {
-    name: '8s',
-    description: '8s pick-up games: queue up, or see the leaderboard',
-    type: 1,
-    dm_permission: false,
-    options: [
-      { type: 1, name: 'join', description: 'Join the 8s queue' },
-      { type: 1, name: 'leave', description: 'Leave the 8s queue' },
-      { type: 1, name: 'leaderboard', description: 'Top 8s players by Elo (with win % and W–L)' },
-    ],
-  },
-  {
     name: 'schedule',
     description: "Propose a time for this week's match, playoff rounds 1-2 included (captains); the other team accepts",
     type: 1,

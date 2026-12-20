@@ -59,7 +59,7 @@ export const needsCrimsonTier = (r: CodRank | null | undefined) => r === 'crimso
 /**
  * Rules 2.8–2.9: Gold to Iridescent play in RL's seasons; Iridescent needs an admin-approved exception while the active season
  * requires one (`exceptionRequired`, from iridescent_exception_required(): Season 1 yes, Season 2 on no); Bronze,
- * Silver and Top 250 can't play in the league (8s are open to everyone). The old 'crimson' plays
+ * Silver and Top 250 can't play in the league. The old 'crimson' plays
  * until the active season requires Crimson tiers (`tierRequired`, from crimson_tier_required()).
  * Mirrors rank_block_reason().
  */
@@ -90,10 +90,10 @@ export function rankStatus(
 
 export const RANK_STATUS_TEXT: Record<Exclude<RankStatus, 'eligible' | 'missing'>, string> = {
   needs_exception:
-    'Iridescent players need an exception approved by an admin before they can join a team (rule 2.9). The admins have been told; you can still play 8s.',
+    'Iridescent players need an exception approved by an admin before they can join a team (rule 2.9). The admins have been told.',
   needs_tier: 'Choose your Crimson tier (Crimson 1, 2 or 3) before you join a team or post as a free agent.',
-  too_low: 'Bronze and Silver players can’t join a team in RL (rule 2.8). 8s are open to everyone.',
-  too_high: 'Top 250 players can’t play in RL (rule 2.8). 8s are open to everyone.',
+  too_low: 'Bronze and Silver players can’t join a team in RL (rule 2.8).',
+  too_high: 'Top 250 players can’t play in RL (rule 2.8).',
 }
 
 export interface OnboardingFields {

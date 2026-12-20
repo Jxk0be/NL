@@ -207,7 +207,7 @@ async function run(p: ContentPlayer, a: Action) {
           </p>
           <p class="border border-line bg-surface-2 px-3 py-2 text-xs text-muted">
             Not possible for staff, current captains, your own teammates, or anyone with league history (stats, reports, check-ins,
-            disputes, 8s, a team they captained). Ban those players instead so the records stay intact.
+            disputes, a team they captained). Ban those players instead so the records stay intact.
           </p>
           <UiCheckbox
             v-model="accountForm.alsoKick"

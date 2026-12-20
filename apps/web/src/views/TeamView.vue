@@ -15,7 +15,6 @@ import UiEmptyState from '@/components/ui/UiEmptyState.vue'
 import UiLoader from '@/components/ui/UiLoader.vue'
 import UiTabs from '@/components/ui/UiTabs.vue'
 import { useTeamDiscordPresence } from '@/composables/useDiscordPresence'
-import { useTeamImportedPlayers } from '@/composables/useImportedPlayers'
 import { useSeasonSchedule } from '@/composables/useMatches'
 import { useReady } from '@/composables/useReady'
 import { useRecruitBoard } from '@/composables/useRecruiting'
@@ -50,7 +49,6 @@ const { rows: standings, loading: standingsLoading } = useStandings(
 )
 const { posts, loading: postsLoading } = useRecruitBoard()
 const { status: discordStatus, loading: discordLoading } = useTeamDiscordPresence(id)
-const { players: waiting, loading: waitingLoading } = useTeamImportedPlayers(id)
 const ready = useReady(
   () =>
     loading.value ||
@@ -61,8 +59,7 @@ const ready = useReady(
     standingsLoading.value ||
     divisionsLoading.value ||
     postsLoading.value ||
-    discordLoading.value ||
-    waitingLoading.value,
+    discordLoading.value,
 )
 
 const teamMatches = computed(() => matches.value.filter((m) => m.home.id === id.value || m.away.id === id.value))
@@ -87,7 +84,7 @@ const stats = computed(() => {
   const deaths = playerStats.value.reduce((s, p) => s + p.deaths, 0)
   if (kills) out.push({ label: 'Team K/D', value: formatKd(kills / Math.max(deaths, 1)) })
   if (team.value) {
-    out.push({ label: 'Players', value: String(team.value.roster.length + waiting.value.length), hint: `of ${team.value.rules.max_roster}` })
+    out.push({ label: 'Players', value: String(team.value.roster.length), hint: `of ${team.value.rules.max_roster}` })
     if (team.value.forfeitCount) out.push({ label: 'Forfeits', value: String(team.value.forfeitCount) })
   }
   return out
@@ -143,7 +140,7 @@ watch(team, (t) => {
 
               <section aria-labelledby="team-roster">
                 <h2 id="team-roster" class="eyebrow-line mb-3 text-muted">Roster</h2>
-                <TeamRosterCards :players="team.roster" :waiting="waiting" :stats="playerStats" :max-starters="team.rules.max_starters" />
+                <TeamRosterCards :players="team.roster" :stats="playerStats" :max-starters="team.rules.max_starters" />
               </section>
 
               <div v-if="teamMatches.length" class="grid grid-cols-1 gap-x-3 gap-y-8 md:grid-cols-2 lg:grid-cols-3">

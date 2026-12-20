@@ -5,7 +5,6 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import PublicLogNotice from '@/components/admin/PublicLogNotice.vue'
 import { useStaffRoster } from '@/composables/useAdmin'
-import { useTeamImportedPlayers } from '@/composables/useImportedPlayers'
 import { useTeamBanAdmin, type TeamBanPreview } from '@/composables/useTeamBans'
 import { useToast } from '@/composables/useToast'
 import { memberRoleLabel, type MemberRole } from '@/lib/teams'
@@ -24,7 +23,6 @@ const id = useId()
 const toast = useToast()
 // The same read as the ban drawer: who is on the team and which matches aren't settled.
 const { preview: loadPreview } = useTeamBanAdmin()
-const { players: held, loading: heldLoading } = useTeamImportedPlayers(() => (open.value ? props.teamId : null))
 const staff = useStaffRoster()
 const busy = computed(() => staff.busy.value)
 const preview = ref<TeamBanPreview | null>(null)
@@ -58,7 +56,7 @@ const problem = computed(() => {
   if (p.team.season_status === 'complete') return 'That season has ended.'
   if (p.players.some((x) => x.is_me)) return "You're on this team, so another Admin has to overhaul it."
   if (underWay.value) return `${underWay.value.label} is under way. Settle it first, then overhaul the team.`
-  if (!p.players.length && !held.value.length) return 'This roster is already empty. Use Change the roster to add players.'
+  if (!p.players.length) return 'This roster is already empty. Use Change the roster to add players.'
   return null
 })
 const confirmed = computed(() => (preview.value ? tagMatches(typed.value, preview.value.team.tag) : false))
@@ -79,7 +77,7 @@ async function onConfirm() {
 
 <template>
   <UiModal v-model="open" variant="drawer" title="Overhaul team" :description="preview ? `${preview.team.name} [${preview.team.tag}]` : undefined">
-    <p v-if="loading || heldLoading" role="status" class="text-sm text-muted">Checking the team…</p>
+    <p v-if="loading" role="status" class="text-sm text-muted">Checking the team…</p>
     <p v-else-if="loadError" role="alert" class="text-sm text-loss">{{ loadError }}</p>
     <form v-else-if="preview" class="flex flex-col gap-5" @submit.prevent="onConfirm">
       <div v-if="problem" role="alert" class="card-accent border border-line bg-surface-2 px-4 py-3 text-sm">{{ problem }}</div>
@@ -93,16 +91,12 @@ async function onConfirm() {
       <div class="card-accent border border-line bg-surface-2 px-4 py-3 [--card-accent:rgb(236_231_222/0.35)]">
         <p class="eyebrow mb-1 text-muted">What happens</p>
         <ul class="flex list-disc flex-col gap-1 pl-4 text-sm">
-          <li>{{ plural(preview.players.length + held.length, 'person comes', 'people come') }} off the roster. Nobody is banned: they're free agents again and keep their stats.</li>
+          <li>{{ plural(preview.players.length, 'person comes', 'people come') }} off the roster. Nobody is banned: they're free agents again and keep their stats.</li>
         </ul>
         <ul class="my-2 flex flex-col gap-1 text-sm">
           <li v-for="p in preview.players" :key="p.id" class="flex flex-wrap items-center gap-2">
             <span class="font-medium">{{ p.name }}</span>
             <UiBadge variant="outline">{{ memberRoleLabel(p.role as MemberRole) }}</UiBadge>
-          </li>
-          <li v-for="p in held" :key="p.id" class="flex flex-wrap items-center gap-2">
-            <span class="font-medium">{{ p.name }}</span>
-            <UiBadge variant="neutral">Never signed in</UiBadge>
           </li>
         </ul>
         <ul class="flex list-disc flex-col gap-1 pl-4 text-sm">

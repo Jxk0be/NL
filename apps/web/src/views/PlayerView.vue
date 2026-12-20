@@ -19,7 +19,6 @@ import { useAwardWinners } from '@/composables/useAwards'
 import { useAchievements } from '@/composables/useAchievements'
 import { resolveCallingCard } from '@/composables/useCallingCards'
 import { usePlayer } from '@/composables/useDirectory'
-import { useEightsPlayerCard } from '@/composables/useEights'
 import { useReady } from '@/composables/useReady'
 import { useTeamBans } from '@/composables/useTeamBans'
 import { usePlayerBreakdown, usePlayerStats } from '@/composables/useStats'
@@ -46,11 +45,10 @@ const current = computed(() => seasons.value[0] ?? null)
 // Career totals, modes and maps across every season; the trend is this season's weeks.
 const { breakdown: career, loading: careerLoading } = usePlayerBreakdown(id)
 const { breakdown: thisSeason, loading: seasonLoading } = usePlayerBreakdown(id, () => current.value?.season_id ?? null)
-const { card: eightsCard, loading: eightsLoading, failed: eightsFailed } = useEightsPlayerCard(id)
 const { achievements, level, loading: achievementsLoading, failed: achievementsFailed } = useAchievements(id)
 const { winners: awards, loading: awardsLoading } = useAwardWinners({ userId: id })
 const ready = useReady(
-  () => loading.value || statsLoading.value || careerLoading.value || seasonLoading.value || eightsLoading.value || achievementsLoading.value || awardsLoading.value,
+  () => loading.value || statsLoading.value || careerLoading.value || seasonLoading.value || achievementsLoading.value || awardsLoading.value,
 )
 
 const isMe = computed(() => Boolean(player.value && auth.user?.id === player.value.id))
@@ -167,8 +165,8 @@ watch(player, (p) => {
           <UiButton v-if="current" :to="`/recap/${current.season_id}/player/${player.id}`" variant="secondary" size="sm">Season recap</UiButton>
           <UiButton :to="{ path: '/compare', query: { a: player.id, ...(auth.user && !isMe ? { b: auth.user.id } : {}) } }" variant="secondary" size="sm">Compare</UiButton>
         </template>
-        <PlayerRankStrip v-if="level || !eightsFailed" :card="eightsCard" :hide-rank="eightsFailed">
-          <div v-if="level" class="sm:w-64"><LevelBadge :level="level.level" :progress="level" /></div>
+        <PlayerRankStrip v-if="level">
+          <div class="sm:w-64"><LevelBadge :level="level.level" :progress="level" /></div>
         </PlayerRankStrip>
       </PlayerHero>
 

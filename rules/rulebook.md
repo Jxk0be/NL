@@ -39,7 +39,7 @@ Recent changes:
 
 **2.7** Players who are banned may not play, captain or join a team until the ban ends.
 
-**2.8** RL is for Gold, Platinum, Diamond, Crimson and Iridescent players. Your rank is the higher of your peak ranked-play rank in the previous Call of Duty and your current rank. Nobody below Gold (Bronze, Silver) or above Iridescent (Top 250) can play in the league. 8s are open to everyone.
+**2.8** RL is for Gold, Platinum, Diamond, Crimson and Iridescent players. Your rank is the higher of your peak ranked-play rank in the previous Call of Duty and your current rank. Nobody below Gold (Bronze, Silver) or above Iridescent (Top 250) can play in the league.
 
 **2.9** Your rank decides the highest division you can play in (5.1). Open is for Gold to Diamond players, and nobody ranked higher than Diamond can play in it. Upper is for Crimson and Iridescent players, and lower-ranked players may play up in it (5.9).
 
@@ -155,7 +155,7 @@ Recent changes:
 
 **8.2** Mode order. Regular season: map 1 is Hardpoint, map 2 is Hijack and map 3 is Search and Destroy. Playoff quarterfinals (best-of-3): Hardpoint, Search and Destroy, Hijack. Playoff semifinals (best-of-5, CDL order): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy. Playoff final (best-of-7, CDL order): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy, Hijack, Search and Destroy. A map is played only while neither team has won the series.
 
-**8.3** The modes are Hardpoint, Search and Destroy and Hijack. The maps played in each mode are listed on the [Map pool](/maps) page, which league staff keep up to date. 8s use the same pool.
+**8.3** The modes are Hardpoint, Search and Destroy and Hijack. The maps played in each mode are listed on the [Map pool](/maps) page, which league staff keep up to date.
 
 **8.4** Weapons. No other weapons are allowed.
 

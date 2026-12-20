@@ -17,7 +17,7 @@ import type { CodRank } from '@/lib/validation/profile'
  * Top of a player's page and of My Profile, like the team, season and dashboard heroes: the calling
  * card fills it (the profile color is the top edge), a big avatar, name, Activision ID (click to
  * copy), badges, team, bio and socials, then one line of numbers. The default slot is the strip
- * along the bottom (level and 8s rank).
+ * along the bottom (the level).
  */
 defineProps<{
   eyebrow: string

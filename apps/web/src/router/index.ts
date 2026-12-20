@@ -167,12 +167,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/TeamsRecruitingView.vue'),
     meta: { title: 'Teams recruiting', eyebrow: 'Recruiting', description: 'Teams looking for a starter or a sub.' },
   },
-  {
-    path: '/8s',
-    name: 'eights',
-    component: () => import('@/views/EightsView.vue'),
-    meta: { title: '8s' },
-  },
+  // RL has no 8s (Dec 20, 2026); old links land on the home page.
+  { path: '/8s', redirect: '/' },
   {
     path: '/rules',
     name: 'rules',
@@ -275,7 +271,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'calling-cards', name: 'admin-calling-cards', component: () => import('@/views/admin/AdminCallingCardsView.vue'), meta: { title: 'Calling cards', staff: 'admin' } },
       { path: 'achievements', name: 'admin-achievements', component: () => import('@/views/admin/AdminAchievementsView.vue'), meta: { title: 'Achievements', staff: 'admin' } },
       { path: 'awards', name: 'admin-awards', component: () => import('@/views/admin/AdminAwardsView.vue'), meta: { title: 'Season awards', staff: 'admin' } },
-      { path: 'imported', name: 'admin-imported', component: () => import('@/views/admin/AdminImportedPlayersView.vue'), meta: { title: 'Imported players', staff: 'admin' } },
+      { path: 'imported', redirect: '/admin' },
       { path: 'content', name: 'admin-content', component: () => import('@/views/admin/AdminContentView.vue'), meta: { title: 'Content', staff: 'admin' } },
       { path: 'roles', name: 'admin-roles', component: () => import('@/views/admin/AdminRolesView.vue'), meta: { title: 'User Roles', staff: 'owner' } },
       { path: 'announcements', name: 'admin-announcements', component: () => import('@/views/admin/AdminAnnouncementsView.vue'), meta: { title: 'Announcements', staff: 'admin' } },

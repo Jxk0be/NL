@@ -22,7 +22,6 @@ import {
   type WeekPlayer,
 } from './boards.ts'
 import { playoffsStarted, type ChannelSettings } from './match_data.ts'
-import { bumpQueueBoard } from './eights_flow.ts'
 import { addDays, dayLabel, mondayOf, zonedDate, zonedToUtc } from './time.ts'
 
 const ACTIVE = ['signups', 'regular', 'playoffs']
@@ -303,14 +302,6 @@ export async function syncBoards(
       if (n) stats[`board_${family}`] = n
     } catch (err) {
       await onError(`board_${family}`, err)
-    }
-  }
-  // The 8s queue post in #lf-8s, kept the newest message there (eights_tick also does this every 15s).
-  if (channels.eights) {
-    try {
-      if (await bumpQueueBoard(db, channels.eights)) stats.board_eights = 1
-    } catch (err) {
-      await onError('board_eights', err)
     }
   }
   return stats

@@ -66,7 +66,7 @@ Channel IDs for the ten bot channels (see `docs/discord-server-text.md`, step 7)
 ### Discord and login state (step 3, Dec 3, 2026)
 
 - New Discord application "Rift League" (not BIL's). Bot: Server Members Intent on, Message Content and Presence off, Public Bot off. Invited to the RL server with scopes `bot applications.commands` and permissions integer `361063771154` (View Channels, Manage Roles, Manage Channels, Kick Members, Send Messages, Send Messages in Threads, Create Private Threads, Manage Threads, Manage Messages, Embed Links, Attach Files, Read Message History, Mention Everyone, Move Members, Connect): `https://discord.com/oauth2/authorize?client_id=<DISCORD_APP_ID>&scope=bot+applications.commands&permissions=361063771154`. **Team bans (Dec 17, 2026) also need Ban Members**: give the bot's role Ban Members in Server Settings → Roles (or re-invite with permissions integer `361063771158`, the same list plus Ban Members). Without it a team ban still works on the site and deletes the channels, but the Discord bans fail and are logged on Control center → Discord.
-- Interactions Endpoint URL set and verified by Discord; `/ping` answers in the server. 10 guild commands registered (`/ping, /link, /help, /lfg, /8s, /schedule, /reschedule, /preseason, /report, /dispute`).
+- Interactions Endpoint URL set and verified by Discord; `/ping` answers in the server. 10 guild commands registered (`/ping, /link, /help, /lfg, /schedule, /reschedule, /preseason, /report, /dispute`).
 - All three functions deployed; Edge Function secrets and both Vault secrets set.
 - Owner: cowboy27 (via `supabase/snippets/make_owner.sql`). TODO(owner): make the second owner the same way once they have signed in.
 - Supabase Auth: Discord provider on (OAuth2 Client ID and Secret from the portal; the app requests `identify email`). Site URL `http://localhost:5174`, Redirect URLs `http://localhost:5174/auth/callback`. At deploy: Site URL `https://riftleague.netlify.app`, and add `https://riftleague.netlify.app/auth/callback` (keep the localhost one).
@@ -89,9 +89,9 @@ Advisor baseline (expected, not to fix): security WARNs for SECURITY DEFINER fun
 4. **Discord Developer Portal → RL:**
    - General Information → **Interactions Endpoint URL**: `https://scyhqkkyuvtdojxyffzj.supabase.co/functions/v1/discord-interactions` (Discord sends a test request; it must save without errors). Already set and verified in step 3; it doesn't change at deploy.
    - OAuth2 → Redirects: `https://scyhqkkyuvtdojxyffzj.supabase.co/auth/v1/callback` (Supabase's Discord login callback; already set if login works locally).
-5. **Slash commands:** `pnpm commands:register` (from the repo root, with `.env` filled in). Already done in step 3; rerun only if commands changed. It prints `Registered 10 commands: /ping, /link, /help, /lfg, /8s, /schedule, /reschedule, /preseason, /report, /dispute`.
+5. **Slash commands:** `pnpm commands:register` (from the repo root, with `.env` filled in). Already done in step 3; rerun only if commands changed. It prints `Registered 10 commands: /ping, /link, /help, /lfg, /schedule, /reschedule, /preseason, /report, /dispute`.
 6. **Owner:** log in on the live site with Discord, then run `supabase/snippets/make_owner.sql` in the SQL editor for your account.
-7. **Channels:** Admin → Discord → Channels: paste the channel IDs (ten league channels plus the three 8s ones). Then press **Resync Discord** once. The full server setup, in order, is in `docs/discord-server-text.md`.
+7. **Channels:** Admin → Discord → Channels: paste the channel IDs. Then press **Resync Discord** once. The full server setup, in order, is in `docs/discord-server-text.md`.
 8. **Check:** Admin → Health shows no errors and every scheduled job as `succeeded` after a few minutes. In Discord, `/ping` answers "RL bot online."
 
 ## 3. Every later deploy

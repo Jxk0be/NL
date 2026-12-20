@@ -51,7 +51,7 @@ const modeOptions = computed(() => [
 ])
 const seasonOptions = computed(() => [{ value: '', label: 'Any season' }, ...seasons.value.map((s) => ({ value: s.id, label: s.name }))])
 const rarityOptions = computed(() => RARITIES.map((r) => ({ value: r, label: `${RARITY_LABELS[r]} (+${xpFor.value(r).toLocaleString('en-US')} XP)` })))
-const targetLabel = computed(() => (form.metric === 'eights_peak_elo' ? 'Elo to reach' : form.metric === 'kd_in_map' ? 'K/D to reach' : 'How many'))
+const targetLabel = computed(() => (form.metric === 'kd_in_map' ? 'K/D to reach' : 'How many'))
 
 // ---- Challenge text: follows the goal until someone writes their own -------------------------
 const suggestion = computed(() =>
@@ -223,7 +223,7 @@ const iconLabel = (key: string) => key[0]!.toUpperCase() + key.slice(1)
             v-model="form.target"
             :label="targetLabel"
             required
-            :placeholder="form.metric === 'kd_in_map' ? '2.0' : form.metric === 'eights_peak_elo' ? '1,200' : '30'"
+            :placeholder="form.metric === 'kd_in_map' ? '2.0' : '30'"
             :error="tried || form.target ? problems.target : ''"
           />
         </div>

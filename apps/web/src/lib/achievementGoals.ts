@@ -15,10 +15,6 @@ export const GOALS = [
   { metric: 'mvps', label: 'Match MVPs', mode: false, season: true },
   { metric: 'seasons_played', label: 'Seasons played', mode: false, season: false },
   { metric: 'championships', label: 'Seasons won', mode: false, season: true },
-  { metric: 'eights_games', label: '8s games played', mode: false, season: false },
-  { metric: 'eights_wins', label: '8s games won', mode: false, season: false },
-  { metric: 'eights_win_streak', label: '8s games won in a row', mode: false, season: false },
-  { metric: 'eights_peak_elo', label: 'Highest 8s Elo', mode: false, season: false },
   { metric: 'matches_cast', label: 'League matches cast', mode: false, season: true },
   { metric: 'stat_sheets', label: 'Stat sheets entered', mode: false, season: true },
   { metric: 'manual', label: 'Given by hand by Staff', mode: false, season: false },
@@ -79,14 +75,6 @@ export function suggestDescription(metric: string, target: number, modeName: str
         return `Play in ${some('RL season', 'RL seasons')}`
       case 'championships':
         return seasonName && one ? `Win ${seasonName}` : `Win ${one ? 'an RL season' : `${n} RL seasons`}`
-      case 'eights_games':
-        return `Play ${one ? 'an 8s game' : `${n} 8s games`}`
-      case 'eights_wins':
-        return `Win ${one ? 'an 8s game' : `${n} 8s games`}`
-      case 'eights_win_streak':
-        return `Win ${one ? 'an 8s game' : `${n} 8s games in a row`}`
-      case 'eights_peak_elo':
-        return `Reach ${n} Elo in 8s`
       case 'matches_cast':
         return `Cast ${some('league match', 'league matches')}`
       case 'stat_sheets':

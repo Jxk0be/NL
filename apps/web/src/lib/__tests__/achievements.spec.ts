@@ -61,12 +61,6 @@ describe('progress', () => {
     expect(ratio(make('a', { progress: 250 }))).toBe(1)
     expect(ratio(make('a', { progress: 0, unlockedAt: day(1) }))).toBe(1)
   })
-  it('counts 8s Elo from the 1000 everyone starts at', () => {
-    const elo = (progress: number) => ratio(make('e', { metric: 'eights_peak_elo', target: 1200, progress }))
-    expect(elo(1000)).toBe(0)
-    expect(elo(1100)).toBe(0.5)
-    expect(elo(0)).toBe(0)
-  })
   it('words the numbers', () => {
     expect(progressText(make('a', { target: 1000, progress: 399 }))).toBe('399 / 1,000')
     expect(progressText(make('a', { metric: 'kd_in_map', target: 2, progress: 1.9 }))).toBe('1.90 / 2.00')

@@ -89,9 +89,6 @@ export const CHANNEL_KEYS = [
   'achievements',
   'pickem',
   'transactions',
-  'eights',
-  'eights_team_a',
-  'eights_team_b',
 ] as const
 export type ChannelKey = (typeof CHANNEL_KEYS)[number]
 /**
@@ -103,7 +100,6 @@ export type ChannelKey = (typeof CHANNEL_KEYS)[number]
  * achievements is the optional #achievements channel (Epic and Legendary unlocks, every 10th level; unlock_flow.ts).
  * transactions is the optional #transactions channel (roster moves on approved teams, transactions_feed.ts).
  * pickem is the optional #pickem channel (pickem_flow.ts); without it those posts go to #announcements.
- * eights is the 8s text channel (#lf-8s); eights_team_a / eights_team_b are the 8s team voice channels.
  */
 export type ChannelSettings = Record<ChannelKey, string | null>
 

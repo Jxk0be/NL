@@ -50,15 +50,13 @@ https://discord.com/oauth2/authorize?client_id=<HSL_APPLICATION_ID>&permissions=
 (View Channels, Manage Roles, Manage Channels, Send Messages, Send Messages in Threads, Create Private
 Threads, Manage Threads, Manage Messages (to pin its guides), Embed Links, Attach Files, Read Message
 History, Mention @everyone (only for announcements you opt into), Connect, Speak, Video, Use Voice
-Activity, Move Members. The voice permissions let it give each team access to its private voice channel;
-Move Members lets it put 8s players into their team's voice channel.)
+Activity. The voice permissions let it give each team access to its private voice channel.)
 
 **Bot already in the server?** Opening the link again and authorizing updates its role's permissions.
-Or tick **Move Members** on the RL Bot role (Server Settings → Roles) yourself.
 
 ### Step 5: Register the slash commands
 
-From the repo root: `pnpm commands:register`. It should list `/ping, /link, /help, /lfg, /8s, /schedule,
+From the repo root: `pnpm commands:register`. It should list `/ping, /link, /help, /lfg, /schedule,
 /reschedule, /preseason, /report, /dispute`. Type `/ping` in any channel: "RL bot online." means the bot is hooked up.
 
 ### Step 6: Create the categories and channels
@@ -95,10 +93,6 @@ bot makes those in step 8.
 |                     | 🔊 Waiting Room                  | players waiting on staff (check-in or dispute help)                                | —                     |
 |                     | 🔊 Casting Stage (Stage channel) | casters speak, everyone listens                                                    | —                     |
 |                     | 🔊 Admin (private)               | staff                                                                              | —                     |
-| **8s**              | #lf-8s                           | 🤖 queue post (Join / Leave / Leaderboard) and a post per match; players can chat  | #lf-8s                |
-|                     | 🔊 8s Waiting Room               | queued players wait here so the bot can move them                                  | —                     |
-|                     | 🔊 8s Team A                     | 🤖 Team A is moved here once teams are set                                         | 🔊 8s Team A          |
-|                     | 🔊 8s Team B                     | 🤖 Team B is moved here                                                            | 🔊 8s Team B          |
 | **TEAM CHANNELS**   | created by the bot               | 🤖 a private text + voice channel per approved team                                | —                     |
 
 ### Step 7: Connect the channels on the website
@@ -106,8 +100,7 @@ bot makes those in step 8.
 1. Log in on the site → **Admin → Discord** → **Channels** card.
 2. For each field, right-click the matching channel in Discord → **Copy Channel ID** → paste.
    The main fields: #announcements, #results, #free-agents, #disputes, #admin-only, #team-applications (optional), #team-rosters,
-   #standings, #match-schedule, #sub-board, #player-of-the-week, #achievements (optional), #pickem (optional), and for 8s #lf-8s, 🔊 8s Team A and
-   🔊 8s Team B (right-click the voice channels the same way). Press **Save channels**.
+   #standings, #match-schedule, #sub-board, #player-of-the-week, #achievements (optional), #pickem (optional). Press **Save channels**.
 
 ### Step 8: Let the bot build its roles
 
@@ -146,10 +139,10 @@ Edit Category/Channel → Permissions → add the role → set the box.
 
 **Do this first: let the bot through.** A ✗ on @everyone in a channel also blocks the bot (Discord
 applies channel denies over the permissions a role has server-wide). So before denying anything,
-on each of the **INFO, LEAGUE, COMMUNITY, SUPPORT, STAFF and 8s** categories add the **RL Bot**
+on each of the **INFO, LEAGUE, COMMUNITY, SUPPORT and STAFF** categories add the **RL Bot**
 role and tick ✓: View Channel, Send Messages, Send Messages in Threads, Create Private Threads,
 Manage Threads, Embed Links, Attach Files, Read Message History, Manage Messages (to pin), Mention
-@everyone, and on **8s** also Connect and Move Members (it moves players into 🔊 8s Team A/B). Then make every channel inside **sync to its category** (Edit Channel → Permissions →
+@everyone. Then make every channel inside **sync to its category** (Edit Channel → Permissions →
 Sync Now), so the bot's ✓ reaches it. If a channel shows "not synced", give the bot the same ✓ on
 that channel too.
 
@@ -169,8 +162,6 @@ Then the restrictions:
   includes slash commands (Discord hides the message box). Players post with the **Post as free agent** /
   **Remove my post** buttons on the bot's pinned guide (step 11), or `/lfg post` from any other channel;
   the card always lands here.
-- **8s voice channels:** a user limit of 8 on Team A/B is fine (the bot can move people into a full
-  channel only if it has Move Members there, which the category ✓ above gives it).
 - **#teams-recruiting:** read-only like #free-agents (@everyone → **Send Messages ✗**; the bot needs
   **Send Messages ✓** and **Embed Links ✓**). Captains post from **My team → Looking for players** on the
   site and the bot posts the card here. Set the channel ID in Admin → Discord → Bot channels.
@@ -198,7 +189,6 @@ Then the restrictions:
    commands that work there) in #free-agents, #results, #disputes, #achievements, #admin-only and every team channel.
 3. The live boards (#team-rosters, #standings, #match-schedule, #sub-board, #player-of-the-week) fill
    in by themselves within 5 minutes once there's data: approved teams, a running season, results.
-   The 8s queue post appears in #lf-8s within 5 minutes of saving its channel ID.
 
 ### Step 12: Invite link and website
 
@@ -241,7 +231,6 @@ A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to 
 📋 #team-rosters · 🏆 #standings · 📅 #match-schedule · ✅ #results · ⭐ #player-of-the-week
 🆘 #sub-board: teams short for a match. Not on a team? Press **I'm available**.
 ⏰ Match times: every Monday the bot opens a matchup channel for each match. Captains pick a time with `/schedule` or on the match page.
-🎮 #lf-8s: casual 8s. Press **Join queue** and wait in 🔊 8s Waiting Room. At 8 players everyone votes on the mode and how teams are made (balanced by Elo, random or a captains' draft), then the bot moves you into your team's voice channel.
 
 Stuck? Type `/help` in any channel.
 ```
@@ -271,7 +260,7 @@ Every staff action is public on the audit log: https://riftleague.netlify.app/au
 • North America only. PlayStation, Xbox or PC (2.1–2.2).
 • One account per Activision ID. Cheating devices = player banned permanently, team banned for the season (2.6, 11.1).
 • Players far above or below their division may be asked to show their previous rank; a misplaced player can be restricted from the season until an Admin places them (11.6).
-• Gold to Crimson only: the higher of your peak rank last CoD and your current rank. Iridescent needs an admin-approved exception; Bronze, Silver and Top 250 can't play. 8s are open to everyone (2.8–2.10).
+• Gold to Crimson only: the higher of your peak rank last CoD and your current rank. Iridescent needs an admin-approved exception; Bronze, Silver and Top 250 can't play. (2.8–2.10).
 
 **Rosters**
 • Up to 4 starters + 3 subs. One team per player per season. Teams need 4 players to be approved (3.1–3.5).

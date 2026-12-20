@@ -12,8 +12,6 @@ import { memberRoleLabel, type MemberRole, type RosterPlayer } from '@/lib/teams
 /** The team page roster: a card per starter (calling card, face, stats), then a row per sub and the manager. */
 const props = defineProps<{
   players: RosterPlayer[]
-  /** On the roster from the old league site, without an account yet. */
-  waiting: { id: string; name: string; role: string; isCaptain: boolean }[]
   stats: TeamPlayerStat[]
   /** Starter spots on a team; the empty ones show as "Open starter spot". */
   maxStarters: number
@@ -29,9 +27,7 @@ const withStats = (role: MemberRole) =>
     .map((p) => ({ ...p, name: p.name === p.activisionId ? p.name.replace(/#\d+$/, '') : p.name, stat: statOf.value.get(p.userId) ?? null }))
 const starters = computed(() => withStats('starter'))
 const subs = computed(() => [...withStats('sub'), ...withStats('manager')])
-const waitingStarters = computed(() => props.waiting.filter((p) => p.role === 'starter'))
-const waitingSubs = computed(() => props.waiting.filter((p) => p.role !== 'starter'))
-const open = computed(() => Math.max(0, props.maxStarters - starters.value.length - waitingStarters.value.length))
+const open = computed(() => Math.max(0, props.maxStarters - starters.value.length))
 const title = (p: RosterPlayer) => (p.isCaptain ? 'Captain' : p.isCoCaptain ? 'Co-captain' : null)
 // The name's link covers the whole card.
 const LINK = 'after:absolute after:inset-0 after:z-[1] focus-visible:outline-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--color-accent)]'
@@ -67,14 +63,10 @@ const LINK = 'after:absolute after:inset-0 after:z-[1] focus-visible:outline-non
           <p v-else class="mt-auto pt-4 text-sm text-muted">No stats yet</p>
         </div>
       </li>
-      <li v-for="p in waitingStarters" :key="p.id" class="chamfer relative flex min-h-40 flex-col justify-end border border-line bg-surface p-3 sm:p-4">
-        <p class="truncate font-heading text-xl leading-tight sm:text-2xl">{{ p.name }}</p>
-        <p class="mt-1 text-xs text-muted">{{ p.isCaptain ? 'Captain · ' : '' }}Hasn't signed in yet</p>
-      </li>
       <li v-for="i in open" :key="`open-${i}`" class="grid min-h-40 place-items-center border border-dashed border-line-strong p-4 text-center text-sm text-muted">Open starter spot</li>
     </ul>
 
-    <ul v-if="subs.length || waitingSubs.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3" aria-label="Subs and manager">
+    <ul v-if="subs.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3" aria-label="Subs and manager">
       <CardBackdrop
         v-for="p in subs"
         :key="p.memberId"
@@ -96,10 +88,6 @@ const LINK = 'after:absolute after:inset-0 after:z-[1] focus-visible:outline-non
           <span class="block text-xs text-text/75">K/D</span>
         </p>
       </CardBackdrop>
-      <li v-for="p in waitingSubs" :key="p.id" class="chamfer chamfer-sm relative min-w-0 border border-line bg-surface px-3 py-2.5">
-        <p class="truncate font-semibold">{{ p.name }}</p>
-        <p class="text-xs text-muted">Sub · Hasn't signed in yet</p>
-      </li>
     </ul>
   </div>
 </template>

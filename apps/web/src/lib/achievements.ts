@@ -2,7 +2,6 @@
  * Achievements, XP and levels: the pure part (docs/achievements-levels-plan.md). The database works
  * out progress and unlocks every 2 minutes; this only orders, filters and words them.
  */
-import { START_RATING } from '@/lib/eightsTiers'
 
 export const RARITIES = ['common', 'rare', 'epic', 'legendary'] as const
 export type Rarity = (typeof RARITIES)[number]
@@ -40,11 +39,10 @@ export interface LevelInfo {
 
 const rarityRank = (a: Achievement) => RARITIES.indexOf(a.rarity)
 
-/** How far along, 0 to 1. Everyone's 8s Elo starts at 1000, so that goal counts from there. */
+/** How far along, 0 to 1. */
 export function ratio(a: Achievement): number {
   if (a.unlockedAt) return 1
-  const floor = a.metric === 'eights_peak_elo' && a.target > START_RATING ? START_RATING : 0
-  return Math.min(1, Math.max(0, (a.progress - floor) / (a.target - floor)))
+  return Math.min(1, Math.max(0, a.progress / a.target))
 }
 
 const num = (a: Achievement, n: number) =>

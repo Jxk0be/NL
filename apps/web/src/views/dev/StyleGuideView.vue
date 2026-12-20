@@ -55,10 +55,6 @@ import DashboardHero from '@/components/dashboard/DashboardHero.vue'
 import { ACHIEVEMENT_ICONS } from '@/config/achievementIcons'
 import { RARITIES, type Achievement, type LevelInfo } from '@/lib/achievements'
 import sgEmblem from '@/assets/brand/emblem-192.webp'
-import type { EightsCard } from '@/lib/eightsTiers'
-import EightsLobby from '@/components/eights/EightsLobby.vue'
-import EightsMatchCard from '@/components/eights/EightsMatchCard.vue'
-import type { EightsMatch, QueuedPlayer } from '@/composables/useEights'
 import CasterNameplate from '@/components/caster/CasterNameplate.vue'
 import CasterStatSide from '@/components/caster/CasterStatSide.vue'
 import ScoreboardReadPanel from '@/components/caster/ScoreboardReadPanel.vue'
@@ -196,17 +192,6 @@ const sgBackdropShapes = [
   { label: 'podium entry', cls: 'flex h-44 items-end p-5 sm:max-w-80', still: false },
   { label: 'hero', cls: 'flex min-h-72 items-end p-6', still: false },
 ]
-// The player header's bottom strip: a normal rank, Iridescent, and no 8s games yet.
-const sgEightsCard: EightsCard = { played: 12, wins: 7, losses: 5, win_pct: 58.3, rating: 1142, place: 5, iridescent_place: 4 }
-const sgQueue = ref<QueuedPlayer[]>(['Kairo', 'Vex', 'averyverylongdisplayname_moth', 'Ashen', 'Rook'].map((name, i) => ({ user_id: `q${i}`, name, joined_at: '' })))
-const sgEightsSoon = new Date(Date.now() + 25_000).toISOString()
-const sgPool = ['Kairo', 'Vex', 'Moth', 'Ashen', 'Rook', 'Nyx', 'Grit', 'Viper'].map((name, i) => ({ name, rating: 1120 - i * 21 }))
-const sgBo3 = [['Hardpoint', 'Sentry'], ['Search & Destroy', 'Rooftops'], ['Hijack', 'Lithium']].map(([mode, map], i) => ({ number: i + 1, mode: mode!, map: map! }))
-const sgEights: EightsMatch[] = [
-  { id: 'e1', number: 41, status: 'voting', vote_stage: 'format', vote_ends_at: sgEightsSoon, mode: null, map: null, pool: sgPool, team_a: [], team_b: [] },
-  { id: 'e2', number: 40, status: 'drafting', best_of: 3, team_method: 'captains', mode: null, map: null, maps: sgBo3, picking: 'b', pick_ends_at: sgEightsSoon, captain_a: 'Kairo', captain_b: 'Vex', pool: sgPool.slice(3), team_a: ['Kairo', 'Moth'], team_b: ['Vex'] },
-  { id: 'e3', number: 39, status: 'live', best_of: 1, team_method: 'balanced', mode: 'Hardpoint', map: 'Lotus', rating_a: 1041, rating_b: 1043, team_a: ['Kairo', 'Ashen', 'Rook', 'Viper'], team_b: ['Vex', 'Moth', 'Nyx', 'Grit'] },
-]
 const sgLevel: LevelInfo = { level: 12, xp: 5390, into: 240, needs: 750 }
 const sgTopLevel: LevelInfo = { level: 50, xp: 70000, into: 1400, needs: null }
 // Every rarity unlocked and locked; the last pair uses an uploaded image instead of the drawn medal.
@@ -228,11 +213,8 @@ const sgAchievements: Achievement[] = [...RARITIES, 'rare' as const].flatMap((ra
     pinned: null,
   })),
 )
-const sgRankStrips: { card: EightsCard | null; calling: string | null }[] = [
-  { card: sgEightsCard, calling: callingCards[0]?.id ?? null },
-  { card: { played: 41, wins: 29, losses: 12, win_pct: 70.7, rating: 1310, place: 1, iridescent_place: 1 }, calling: callingCards[1]?.id ?? null },
-  { card: null, calling: null },
-]
+// The player header's bottom strip on a built-in card and with no card.
+const sgRankStrips: { calling: string | null }[] = [{ calling: callingCards[0]?.id ?? null }, { calling: null }]
 const sgTeams = [
   { id: 't1', name: 'Seraphs', tag: 'SRPH', logoUrl: null },
   { id: 't2', name: 'Gatekeepers', tag: 'GATE', logoUrl: null },
@@ -699,12 +681,12 @@ const sgBan: TeamBan = {
         <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" data-sg="rank-strips">
           <CardBackdrop v-for="(s, i) in sgRankStrips" :key="i" :card="s.calling" wash="soft" class="border border-line">
             <p class="px-4 py-6 font-heading text-3xl sm:px-6">Kairo</p>
-            <PlayerRankStrip :card="s.card"><div class="sm:w-56"><LevelBadge :level="sgLevel.level" :progress="sgLevel" /></div></PlayerRankStrip>
+            <PlayerRankStrip><div class="sm:w-56"><LevelBadge :level="sgLevel.level" :progress="sgLevel" /></div></PlayerRankStrip>
           </CardBackdrop>
           <div class="relative isolate overflow-hidden border border-line">
             <CallingCard card="sample" :image="sgCardImage" backdrop class="-z-10" />
             <p class="px-4 py-6 font-heading text-3xl sm:px-6">Kairo</p>
-            <PlayerRankStrip :card="sgEightsCard"><div class="sm:w-56"><LevelBadge :level="sgTopLevel.level" :progress="sgTopLevel" /></div></PlayerRankStrip>
+            <PlayerRankStrip><div class="sm:w-56"><LevelBadge :level="sgTopLevel.level" :progress="sgTopLevel" /></div></PlayerRankStrip>
           </div>
         </div>
         <div class="mt-6 border border-line" data-sg="dashboard-hero">
@@ -746,11 +728,6 @@ const sgBan: TeamBan = {
               <p class="text-sm"><span class="font-heading text-lg">Kairo</span> <span class="text-muted">· {{ shape.label }}</span></p>
             </div>
           </div>
-        </div>
-        <!-- The 8s queue as Staff see it, then a match being voted on, drafted and played. -->
-        <div id="sg-8s" class="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-3">
-          <EightsLobby class="lg:col-span-3" :count="sgQueue.length" :names="[]" :face="() => null" :players="sgQueue" @remove="(p) => (sgQueue = sgQueue.filter((x) => x !== p))" @clear="sgQueue = []" />
-          <EightsMatchCard v-for="m in sgEights" :key="m.id" :match="m" :face="() => null" bo3-order="Hardpoint → S&D → Hijack" />
         </div>
       </section>
 

@@ -123,7 +123,7 @@ function guideParts(kind: ChannelKind, siteUrl: string): { title: string; descri
           {
             name: 'How to get one',
             value:
-              'League matches, 8s, casting and entering stats all give XP and count toward achievements. Nothing to claim: they unlock by themselves a few minutes after a result or stat sheet counts.\n' +
+              'League matches, casting and entering stats all give XP and count toward achievements. Nothing to claim: they unlock by themselves a few minutes after a result or stat sheet counts.\n' +
               "Open your player page on the site and press **View all** to see every challenge, how close you are, and to pin up to 5 on your profile.",
           },
           ANYWHERE,

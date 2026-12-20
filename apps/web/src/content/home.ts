@@ -23,7 +23,7 @@ export const homeContent = {
     ],
     extras: [
       { icon: 'watch', title: 'Broadcasts', body: 'Casters stream the big matches. Replays stay on the Watch page.', to: '/watch' },
-      { icon: 'eights', title: '8s pick-ups', body: 'Casual 4v4s between league nights, with their own Elo ladder.', to: '/8s' },
+      { icon: 'pickem', title: "Pick'em", body: 'Call the playoff bracket and each week’s winners. Free, nothing staked.', to: '/pickem' },
       { icon: 'leaderboard', title: 'Stats and records', body: 'Kills, deaths and map wins for every player, from caster-checked scoreboards.', to: '/leaderboard' },
       { icon: 'audit', title: 'Staff in the open', body: 'Every staff action is in a public log, and staff never rule on their own team.', to: '/audit-log' },
     ],

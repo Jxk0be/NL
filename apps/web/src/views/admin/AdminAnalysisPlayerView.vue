@@ -322,7 +322,7 @@ const changeClass = (n: number | null) => (n == null || n === 0 ? 'text-muted' :
           </section>
 
           <p class="text-xs text-muted">
-            From caster stat sheets and the imported Season 1 stats (confirmed, counted matches; no preseason). There's no damage stat: casters enter kills and deaths only.
+            From caster stat sheets (confirmed, counted matches; no preseason). There's no damage stat: casters enter kills and deaths only.
             Every ratio is worked out from summed kills, deaths and maps. Stats follow the account across team and name changes.
           </p>
         </div>

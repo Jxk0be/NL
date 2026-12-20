@@ -11,7 +11,6 @@ import UiModal from '@/components/ui/UiModal.vue'
 import { useActionsMenu, type RowAction } from '@/composables/useActionsMenu'
 import { useStaffRoster } from '@/composables/useAdmin'
 import { useFreeAgentSearch } from '@/composables/useFreeAgentSearch'
-import { useTeamImportedPlayers } from '@/composables/useImportedPlayers'
 import { useTeam } from '@/composables/useTeams'
 import { useTeamActions } from '@/composables/useTeamActions'
 import { useToast } from '@/composables/useToast'
@@ -19,8 +18,7 @@ import { memberRoleLabel, sortRoster, type MemberRole, type RosterPlayer } from 
 
 /**
  * Admin/Staff roster control for one team: add any player, remove anyone (the captain too), pick
- * the captain and co-captain, switch starter/sub, and free the spots held by imported players who
- * haven't signed in. Staff changes aren't held by the roster lock or the 24-hour wait; size and role caps still apply.
+ * the captain and co-captain, switch starter/sub. Staff changes aren't held by the roster lock or the 24-hour wait; size and role caps still apply.
  */
 /** `overhaul`: opened right after the roster was cleared (TeamOverhaulDrawer); adds a Next button to the team details. */
 const props = defineProps<{ teamId: string | null; teamName: string; overhaul?: boolean }>()
@@ -29,8 +27,6 @@ const emit = defineEmits<{ changed: []; next: [] }>()
 
 const toast = useToast()
 const { team, loading, reload } = useTeam(() => (open.value ? props.teamId : null))
-// Imported players who haven't signed in hold a spot each until Staff remove them.
-const { players: held, loading: heldLoading, reload: reloadHeld } = useTeamImportedPlayers(() => (open.value ? props.teamId : null))
 const actions = useTeamActions()
 const staff = useStaffRoster()
 const busy = computed(() => actions.busy.value || staff.busy.value)
@@ -38,7 +34,7 @@ const busy = computed(() => actions.busy.value || staff.busy.value)
 const roster = computed(() => sortRoster(team.value?.roster ?? []))
 const rules = computed(() => team.value?.rules)
 // The manager doesn't use a player spot (migration team_managers).
-const spotsUsed = computed(() => roster.value.filter((p) => p.role !== 'manager').length + held.value.length)
+const spotsUsed = computed(() => roster.value.filter((p) => p.role !== 'manager').length)
 const full = computed(() => spotsUsed.value >= (rules.value?.max_roster ?? 7))
 const hasManager = computed(() => roster.value.some((p) => p.role === 'manager'))
 
@@ -54,7 +50,7 @@ watch(open, (o) => {
 async function done(r: { ok: boolean; message?: string }, success: string) {
   if (!r.ok) return toast.error(r.message ?? 'Something went wrong.')
   toast.success(success)
-  await Promise.all([reload(), reloadHeld()])
+  await reload()
   emit('changed')
 }
 
@@ -72,14 +68,6 @@ async function remove(p: RosterPlayer) {
       ? `${p.name} removed. ${team.value?.coCaptainId ? 'The co-captain is now captain.' : 'Pick a new captain.'}`
       : `${p.name} removed. They're a free agent again.`,
   )
-}
-async function removeHeld(p: { id: string; name: string }) {
-  if (confirming.value !== p.id) {
-    confirming.value = p.id
-    return
-  }
-  confirming.value = null
-  await done(await staff.removeImported(p.id), `${p.name} removed. Their spot is open and their stats are kept.`)
 }
 const makeCaptain = async (p: RosterPlayer) => done(await staff.setCaptain(props.teamId!, p.userId), `${p.name} is now captain.`)
 const toggleCoCaptain = async (p: RosterPlayer) =>
@@ -146,11 +134,10 @@ async function add(id: string, name: string, asManager = false) {
 <template>
   <UiModal v-model="open" :title="`Roster: ${teamName}`" size="lg">
     <div class="flex flex-col gap-5">
-      <UiLoader v-if="loading || heldLoading || !team" size="panel" />
+      <UiLoader v-if="loading || !team" size="panel" />
       <template v-else>
         <p class="text-sm text-muted">
-          <span class="tnum font-semibold text-text">{{ spotsUsed }}/{{ rules?.max_roster ?? 7 }}</span> spots used<template v-if="held.length">,
-            <span class="tnum">{{ held.length }}</span> held for imported players</template>. The roster lock doesn't apply here.
+          <span class="tnum font-semibold text-text">{{ spotsUsed }}/{{ rules?.max_roster ?? 7 }}</span> spots used. The roster lock doesn't apply here.
         </p>
         <p v-if="!team.captainId" class="card-accent border border-line bg-surface-2 px-4 py-3 text-sm">
           {{ roster.length ? 'This team has no captain. Pick one with Actions → Make captain.' : 'This team has no captain. The first player you add becomes captain; you can change it with Actions → Make captain.' }}
@@ -185,22 +172,6 @@ async function add(id: string, name: string, asManager = false) {
             />
           </li>
         </ul>
-
-        <section v-if="held.length" class="flex flex-col gap-2" aria-labelledby="staff-roster-held">
-          <h3 id="staff-roster-held" class="eyebrow-line text-muted">Waiting to sign in</h3>
-          <ul class="chamfer relative flex flex-col divide-y divide-line border border-line bg-surface">
-            <li v-for="p in held" :key="p.id" class="flex items-center gap-3 px-4 py-2.5 text-sm">
-              <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium">{{ p.name }}</span>
-                <span class="block text-xs text-muted">{{ p.role === 'starter' ? 'Starter' : 'Sub' }}{{ p.isCaptain ? ' · Captain' : '' }} · imported</span>
-              </span>
-              <UiButton size="sm" variant="danger" :disabled="busy" @click="removeHeld(p)">
-                {{ confirming === p.id ? 'Confirm' : 'Remove' }}<span class="sr-only">: {{ p.name }}</span>
-              </UiButton>
-            </li>
-          </ul>
-          <p class="text-xs text-muted">Each holds a spot until they sign in. Removing one opens the spot and keeps their stats.</p>
-        </section>
 
         <section class="flex flex-col gap-2" aria-labelledby="staff-roster-add">
           <h3 id="staff-roster-add" class="eyebrow-line text-muted">Add a player</h3>

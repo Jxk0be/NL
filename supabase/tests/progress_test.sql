@@ -108,19 +108,16 @@ begin
     raise exception 'FAIL: linking should give map 50 + map win 50 + match win 100, got %', (select to_jsonb(p) from public.player_progress p where user_id = u[5]); end if;
   v_checks := v_checks + 2;
 
-  ---------------------------------------------------------------- 8s: 10 a day, by the Eastern day
-  for i in 1..13 loop
+  ---------------------------------------------------------------- 8s give no XP in RL (migration remove_eights)
+  for i in 1..3 loop
     insert into public.eights_matches (number, status, winner, mode_name, map_name, resolved_at) overriding system value
-    values (999800 + i, case when i = 13 then 'cancelled' else 'confirmed' end, case when i < 13 then 'a' end, 'Hardpoint', 'Test Map', now()) returning id into v_8;
+    values (999800 + i, 'confirmed', 'a', 'Hardpoint', 'Test Map', now()) returning id into v_8;
     insert into public.eights_players (match_id, user_id, team) values (v_8, u[3], 'a');
-    -- 1–10 in the afternoon, 11 at 10 PM ET the same day (already the 11th in UTC), 12 the next afternoon.
-    update public.eights_matches set rated_at = case when i <= 10 then timestamptz '2026-11-10 18:00Z' + i * interval '1 minute'
-                                                     when i = 11 then timestamptz '2026-11-11 03:00Z' else timestamptz '2026-11-11 18:00Z' end
-     where id = v_8 and status = 'confirmed';
+    update public.eights_matches set rated_at = now() where id = v_8;
   end loop;
   perform public.progress_refresh(u);
   select sources -> 'eights_game' as g, sources -> 'eights_win' as w, xp into c from public.player_progress where user_id = u[3];
-  if (c.g ->> 'count')::int <> 11 or (c.w ->> 'count')::int <> 11 or c.xp <> 100 + 11 * 80 then raise exception 'FAIL: 8s daily cap: %', to_jsonb(c); end if;
+  if c.g is not null or c.w is not null or c.xp <> 100 then raise exception 'FAIL: 8s should give no XP: %', to_jsonb(c); end if;
   v_checks := v_checks + 1;
 
   ---------------------------------------------------------------- Championship, on the winning roster only
@@ -134,7 +131,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
   set local role anon;
   select * into c from public.player_xp(u[1]);
-  if not exists (select 1 from public.player_progress where user_id = u[1]) or (select count(*) from public.xp_rules) < 14 then
+  if not exists (select 1 from public.player_progress where user_id = u[1]) or (select count(*) from public.xp_rules) < 12 then
     raise exception 'FAIL: anon can''t read levels'; end if;
   reset role;
   if c.xp <> 1350 or c.level <> 5 or c.level_xp <> 250 or c.level_needs <> 400 or c.sources -> 0 ->> 'key' <> 'profile_complete' then

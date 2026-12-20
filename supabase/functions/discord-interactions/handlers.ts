@@ -12,7 +12,6 @@ import { helpCommand } from './help.ts'
 import { esubButton } from './esub.ts'
 import { inviteButton } from './invite.ts'
 import { subsButton } from './subs.ts'
-import { eightsButton, eightsCommand } from './eights.ts'
 import { preseasonAutocomplete, preseasonButton, preseasonCommand } from './preseason.ts'
 import { scheduleAutocomplete, scheduleButton, scheduleCommand } from './schedule.ts'
 import { standingsCommand, statsCommand } from './stats.ts'
@@ -57,7 +56,6 @@ export const registry: Registry = {
     reschedule: rescheduleCommand,
     report: reportCommand,
     dispute: disputeCommand,
-    '8s': eightsCommand,
     preseason: preseasonCommand,
     schedule: scheduleCommand,
     stats: statsCommand,
@@ -74,7 +72,6 @@ export const registry: Registry = {
     esub: esubButton,
     invite: inviteButton,
     subs: subsButton,
-    eights: eightsButton,
     preseason: preseasonButton,
     mtime: scheduleButton,
     recruit: recruitButton,

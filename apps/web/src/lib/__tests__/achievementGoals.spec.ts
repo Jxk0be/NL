@@ -22,12 +22,10 @@ describe('suggestDescription', () => {
     expect(suggestDescription('kd_in_map', 2, null, null)).toBe('2.0 K/D or better in one map (10+ kills)')
     expect(suggestDescription('kills', 1000, null, null)).toBe('1,000 league kills')
     expect(suggestDescription('match_win_streak', 3, null, null)).toBe('Win 3 league matches in a row')
-    expect(suggestDescription('eights_peak_elo', 1200, null, null)).toBe('Reach 1,200 Elo in 8s')
   })
   it('reads right for a target of 1', () => {
     expect(suggestDescription('maps_played', 1, null, null)).toBe('Play a league map')
     expect(suggestDescription('sweeps', 1, null, null)).toBe('Win a match without losing a map')
-    expect(suggestDescription('eights_wins', 1, null, null)).toBe('Win an 8s game')
     expect(suggestDescription('seasons_played', 1, null, null)).toBe('Play in an RL season')
     expect(suggestDescription('mvps', 1, null, null)).toBe('Be the match MVP')
   })

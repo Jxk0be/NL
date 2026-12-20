@@ -14,7 +14,7 @@ const tab = ref('maps')
       compact
       eyebrow="Admin"
       title="Modes & maps"
-      description="The map pool for league matches and 8s. Each mode has its own maps. Changes show on the public Maps page straight away."
+      description="The map pool for league matches. Each mode has its own maps. Changes show on the public Maps page straight away."
     >
       <template #actions>
         <RouterLink to="/maps" class="text-sm link">View the public page</RouterLink>
