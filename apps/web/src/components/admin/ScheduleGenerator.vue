@@ -9,8 +9,8 @@ import MatchEditModal from './MatchEditModal.vue'
 import type { AdminTeam, Division } from '@/composables/useSeasonAdmin'
 import { useSeasonMatches, type AdminMatch } from '@/composables/useSeasonMatches'
 import { useToast } from '@/composables/useToast'
-import { generateSchedule, scheduleSummary } from '@/lib/schedule'
-import { formatLeagueTime, type Night } from '@/lib/time'
+import { generateSchedule, matchDays, scheduleSummary } from '@/lib/schedule'
+import { formatLeagueTime } from '@/lib/time'
 import type { Database } from '@/types/database'
 
 const props = defineProps<{
@@ -50,17 +50,19 @@ const preview = computed(() => {
   return generateSchedule({
     teamIds: divTeams.value.map((t) => t.id),
     weeks: props.season.regular_weeks,
-    nights: props.season.match_nights as Night[],
+    perWeek: props.season.matches_per_week,
     startDate: props.season.starts_on,
     matchTime: props.season.match_time.slice(0, 5),
     timezone: props.season.timezone,
     seed: seed.value,
-    ...(props.season.team_scheduling ? { playByTime: props.season.play_by_time.slice(0, 5), perWeek: props.season.matches_per_week } : {}),
+    ...(props.season.team_scheduling ? { playByTime: props.season.play_by_time.slice(0, 5) } : {}),
   })
 })
 const summary = computed(() =>
   preview.value ? scheduleSummary(preview.value, divTeams.value.map((t) => t.id)) : [],
 )
+const DAY_NAMES: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
+const dayNames = computed(() => matchDays(props.season.matches_per_week).map((d) => DAY_NAMES[d]).join(', '))
 const weeks = computed(() => Array.from({ length: props.season.regular_weeks }, (_, i) => i + 1))
 
 function cell(teamId: string, week: number) {
@@ -68,7 +70,7 @@ function cell(teamId: string, week: number) {
   const games = preview.value.matches
     .filter((m) => m.week === week && (m.homeTeamId === teamId || m.awayTeamId === teamId))
     .map((m) => (m.homeTeamId === teamId ? `vs ${teamName(m.awayTeamId)}` : `@ ${teamName(m.homeTeamId)}`))
-  const perWeek = props.season.team_scheduling ? props.season.matches_per_week : props.season.match_nights.length
+  const perWeek = matchDays(props.season.matches_per_week).length
   const byes = preview.value.byes.filter((b) => b.teamId === teamId && Math.ceil(b.round / perWeek) === week)
   return [...games, ...byes.map(() => 'bye')]
 }
@@ -116,7 +118,7 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
         <span class="tnum">{{ divTeams.length }}</span> approved teams ·
         {{ season.regular_weeks }} weeks ·
         <template v-if="season.team_scheduling">{{ season.matches_per_week }} per week, teams pick the times, by Sunday {{ season.play_by_time.slice(0, 5) }} ET</template>
-        <template v-else>{{ season.match_nights.join(' & ') }} at {{ season.match_time.slice(0, 5) }} ET</template>
+        <template v-else>{{ season.matches_per_week }} per week ({{ dayNames }}) at {{ season.match_time.slice(0, 5) }} ET</template>
       </p>
     </div>
 
@@ -206,7 +208,10 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
             Matches are saved without a time: each Monday the bot opens a channel per matchup and the teams agree on a time that has to start by Sunday
             {{ season.play_by_time.slice(0, 5) }} Eastern.
           </template>
-          <template v-else>Times are {{ season.match_time.slice(0, 5) }} Eastern on each match night; daylight saving time is handled automatically.</template>
+          <template v-else>
+            Every week has {{ season.matches_per_week }} {{ season.matches_per_week === 1 ? 'match' : 'matches' }} per team ({{ dayNames }}) at
+            {{ season.match_time.slice(0, 5) }} Eastern, set from Matches per week in the season settings; daylight saving time is handled automatically.
+          </template>
         </p>
       </section>
     </template>

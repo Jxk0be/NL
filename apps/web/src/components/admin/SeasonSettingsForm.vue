@@ -6,7 +6,8 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiCheckbox from '@/components/ui/UiCheckbox.vue'
 import type { Database } from '@/types/database'
 import type { SeasonPatch, SeasonStatus } from '@/composables/useSeasonAdmin'
-import { NIGHTS, toZoned, zonedToUtc, type Night } from '@/lib/time'
+import { toZoned, zonedToUtc } from '@/lib/time'
+import { matchDays } from '@/lib/schedule'
 
 type Season = Database['public']['Tables']['seasons']['Row']
 
@@ -27,7 +28,6 @@ const form = reactive({
   startsOn: '',
   regularWeeks: '8',
   matchesPerWeek: '2',
-  nights: [] as Night[],
   matchTime: '21:00',
   teamScheduling: true,
   integrityEnabled: true,
@@ -51,7 +51,6 @@ watch(
     form.startsOn = s.starts_on ?? ''
     form.regularWeeks = String(s.regular_weeks)
     form.matchesPerWeek = String(s.matches_per_week)
-    form.nights = [...s.match_nights] as Night[]
     form.matchTime = s.match_time.slice(0, 5)
     form.teamScheduling = s.team_scheduling
     form.integrityEnabled = s.integrity_enabled
@@ -66,10 +65,6 @@ watch(
   { immediate: true },
 )
 
-function toggleNight(n: Night, on: boolean) {
-  form.nights = on ? [...new Set([...form.nights, n])] : form.nights.filter((x) => x !== n)
-}
-
 // Complete is set only by End season (admin_end_season), and an ended season stays ended.
 const statusOptions = computed<{ value: SeasonStatus; label: string }[]>(() =>
   props.season.status === 'complete'
@@ -82,7 +77,6 @@ const statusOptions = computed<{ value: SeasonStatus; label: string }[]>(() =>
       ],
 )
 const playoffOptions = [4, 8, 16].map((n) => ({ value: String(n), label: `Top ${n}` }))
-const nightLabel: Record<Night, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
 
 function submit() {
   emit('save', {
@@ -92,7 +86,8 @@ function submit() {
     starts_on: form.startsOn || null,
     regular_weeks: Number(form.regularWeeks),
     matches_per_week: Number(form.matchesPerWeek),
-    match_nights: NIGHTS.filter((n) => form.nights.includes(n)),
+    // No night picker: the days follow from matches per week (the bot and site still read match_nights).
+    match_nights: matchDays(Number(form.matchesPerWeek)),
     match_time: `${form.matchTime}:00`,
     team_scheduling: form.teamScheduling,
     integrity_enabled: form.integrityEnabled,
@@ -119,7 +114,12 @@ function submit() {
         <UiInput v-model="form.signupsOpen" type="date" label="Signups open" hint="Eastern Time." />
         <UiInput v-model="form.startsOn" type="date" label="Regular season starts" hint="Week 1 starts on the Monday of this week." />
         <UiInput v-model="form.regularWeeks" type="number" label="Regular season weeks" />
-        <UiInput v-model="form.matchesPerWeek" type="number" label="Matches per week" />
+        <UiInput
+          v-model="form.matchesPerWeek"
+          type="number"
+          label="Matches per week"
+          hint="1 to 7. Each team plays this many matches every week, and the schedule generator builds each week from it."
+        />
         <UiInput
           v-if="form.teamScheduling"
           v-model="form.playByTime"
@@ -176,22 +176,9 @@ function submit() {
       <UiCheckbox
         v-model="form.teamScheduling"
         label="Teams schedule their own matches"
-        description="The schedule only sets each week's pairings. Every Monday the bot opens a channel per matchup and the two teams agree on a time with /schedule. Turn off for fixed match nights."
+        description="The schedule only sets each week's pairings. Every Monday the bot opens a channel per matchup and the two teams agree on a time with /schedule. Turn off for a fixed schedule: the generator sets every match's day and time."
         :disabled="readonly"
       />
-      <div v-if="!form.teamScheduling">
-        <p class="eyebrow mb-2 text-muted">Match nights</p>
-        <div class="flex flex-wrap gap-4">
-          <UiCheckbox
-            v-for="n in NIGHTS"
-            :key="n"
-            :model-value="form.nights.includes(n)"
-            :label="nightLabel[n]"
-            :disabled="readonly"
-            @update:model-value="(v: boolean) => toggleNight(n, v)"
-          />
-        </div>
-      </div>
     </fieldset>
     <div v-if="!readonly">
       <UiButton type="submit" :loading="busy">Save season</UiButton>

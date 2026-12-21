@@ -1,9 +1,11 @@
 /// <reference types="vitest/config" />
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { ruleChangesFeed } from './src/lib/ruleChangesFeed'
 
 /** Last commit that touched the rulebook, baked in at build time (fallback for the Rules page). */
 function rulebookCommit(): { date: string } | null {
@@ -41,8 +43,29 @@ function siteUrl(): Plugin {
   }
 }
 
+/**
+ * Serves /rule-changes.json: the rulebook's "Recent changes" lines, which the Discord bot reads from the
+ * deployed site to announce rule updates (_shared/rule_changes.ts). Built from rules/rulebook.md.
+ */
+function ruleChanges(): Plugin {
+  const file = fileURLToPath(new URL('../../rules/rulebook.md', import.meta.url))
+  const feed = () => JSON.stringify(ruleChangesFeed(readFileSync(file, 'utf8')))
+  return {
+    name: 'rl-rule-changes',
+    configureServer(server) {
+      server.middlewares.use('/rule-changes.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(feed())
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'rule-changes.json', source: feed() })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), siteUrl()],
+  plugins: [vue(), tailwindcss(), siteUrl(), ruleChanges()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

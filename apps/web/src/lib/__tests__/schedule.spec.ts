@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bracketOrder, generateSchedule, playoffPairs, scheduleSummary } from '../schedule'
+import { bracketOrder, generateSchedule, matchDays, playoffPairs, scheduleSummary } from '../schedule'
 import { formatLeagueTime, mondayOf, zonedToUtc } from '../time'
 import { computeStandings } from '../standings'
 
@@ -7,7 +7,7 @@ const teams = (n: number) => Array.from({ length: n }, (_, i) => `t${i + 1}`)
 const opts = (n: number, seed = 1) => ({
   teamIds: teams(n),
   weeks: 8,
-  nights: ['tue', 'thu'] as const,
+  perWeek: 2,
   startDate: '2027-01-05',
   matchTime: '21:00',
   timezone: 'America/New_York',
@@ -154,7 +154,7 @@ describe('computeStandings', () => {
 })
 
 describe('team-scheduled seasons', () => {
-  const schedule = generateSchedule({ ...opts(8), playByTime: '19:00', perWeek: 2 })
+  const schedule = generateSchedule({ ...opts(8), playByTime: '19:00' })
   it('makes the same number of matches, two per team per week', () => {
     expect(schedule.matches).toHaveLength(generateSchedule(opts(8)).matches.length)
     for (const w of [1, 4, 8]) {
@@ -169,6 +169,29 @@ describe('team-scheduled seasons', () => {
     expect(w1.defaultAt).toBe(w1.playBy)
     const w8 = schedule.matches.find((m) => m.week === 8)!
     expect(w8.playBy).toBe('2027-03-01T00:00:00.000Z') // Sun Feb 28, 7 PM EST
+  })
+})
+
+describe('matches per week (fixed times)', () => {
+  it('spreads each week over set days', () => {
+    expect(matchDays(1)).toEqual(['wed'])
+    expect(matchDays(2)).toEqual(['tue', 'thu'])
+    expect(matchDays(3)).toEqual(['mon', 'wed', 'fri'])
+    expect(matchDays(7)).toHaveLength(7)
+    expect(matchDays(0)).toEqual(['wed'])
+    expect(matchDays(12)).toHaveLength(7)
+  })
+  it('gives every team perWeek matches each week on different days', () => {
+    const schedule = generateSchedule({ ...opts(8), perWeek: 3 })
+    for (const w of [1, 5, 8]) {
+      const week = schedule.matches.filter((m) => m.week === w)
+      for (const t of teams(8)) {
+        const games = week.filter((m) => m.homeTeamId === t || m.awayTeamId === t)
+        expect(games).toHaveLength(3)
+        expect(new Set(games.map((g) => g.date)).size).toBe(3)
+      }
+    }
+    expect(new Set(schedule.matches.map((m) => m.night))).toEqual(new Set(['mon', 'wed', 'fri']))
   })
 })
 

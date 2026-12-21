@@ -1,7 +1,7 @@
 # Rift League (RL)
 
 Website and Discord bot for Rift League, a competitive Call of Duty league.
-Join the Discord: https://discord.gg/PZsWkKef2s
+Join the Discord: https://discord.gg/cAFcAQDjBV
 
 ## Run locally
 ```

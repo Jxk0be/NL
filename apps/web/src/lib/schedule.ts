@@ -1,8 +1,9 @@
 /**
  * Regular-season schedule generator (circle-method round robin).
  *
- * The season has weeks × nights "rounds" (8 × 2 = 16); team-scheduled seasons use weeks × matches
- * per week instead, and every match gets that week's Sunday deadline instead of a time (rule 6). Each round, every team plays once (or has
+ * The season has weeks × matches-per-week "rounds" (8 × 2 = 16). Fixed-time seasons spread each
+ * week's rounds over set days (`matchDays`: 2 a week = Tue and Thu) at the season's match time;
+ * team-scheduled seasons give every match that week's Sunday deadline instead (rule 6). Each round, every team plays once (or has
  * a bye when the team count is odd). The round robin needs n−1 rounds for n teams (n rounded up
  * to even); when that's fewer than the season's rounds, further cycles repeat it with home and
  * away swapped and the round order rotated, so repeat opponents are spread evenly.
@@ -12,7 +13,8 @@ import { addDays, mondayOf, NIGHTS, zonedToUtc, type Night } from './time'
 export interface ScheduleOptions {
   teamIds: string[]
   weeks: number
-  nights: readonly Night[]
+  /** Matches per team per week (season setting `matches_per_week`, 1–7). */
+  perWeek: number
   /** Any date in week 1 (YYYY-MM-DD); week 1 starts on its Monday. */
   startDate: string
   /** Wall-clock match time, HH:MM. */
@@ -20,12 +22,29 @@ export interface ScheduleOptions {
   timezone: string
   seed: number
   /**
-   * Team-scheduled season: the Sunday deadline (HH:MM). Rounds per week come from `perWeek`, and
-   * each match's playBy is that week's Sunday at this time.
+   * Team-scheduled season: the Sunday deadline (HH:MM); each match's playBy is that week's
+   * Sunday at this time.
    */
   playByTime?: string
-  /** Matches per team per week when team-scheduled. */
-  perWeek?: number
+}
+
+/**
+ * The days a fixed-time week is played on, for 1–7 matches a week: spread out, weekdays first.
+ * The settings form also saves these as `seasons.match_nights` (read by the bot and the phase
+ * helpers), so nobody picks nights by hand any more.
+ */
+const DAY_SETS: Record<number, readonly Night[]> = {
+  1: ['wed'],
+  2: ['tue', 'thu'],
+  3: ['mon', 'wed', 'fri'],
+  4: ['mon', 'tue', 'thu', 'fri'],
+  5: ['mon', 'tue', 'wed', 'thu', 'fri'],
+  6: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+  7: [...NIGHTS],
+}
+export function matchDays(perWeek: number): Night[] {
+  const n = Math.min(7, Math.max(1, Math.round(perWeek || 1)))
+  return [...DAY_SETS[n]!]
 }
 
 export interface GeneratedMatch {
@@ -96,9 +115,9 @@ export function roundRobin(teams: readonly string[]): [string, string][][] {
 
 export function generateSchedule(opts: ScheduleOptions): Schedule {
   if (opts.teamIds.length < 2) return { matches: [], byes: [] }
-  const nights = [...opts.nights].sort((a, b) => NIGHTS.indexOf(a) - NIGHTS.indexOf(b))
   const teamScheduled = Boolean(opts.playByTime)
-  const perWeek = teamScheduled ? Math.max(1, opts.perWeek ?? 2) : nights.length
+  const nights = matchDays(opts.perWeek)
+  const perWeek = nights.length
   const totalRounds = opts.weeks * perWeek
   const base = roundRobin(shuffle(opts.teamIds, opts.seed))
 

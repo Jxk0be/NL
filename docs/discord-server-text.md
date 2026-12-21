@@ -71,7 +71,7 @@ bot makes those in step 8.
 | ------------------- | -------------------------------- | ---------------------------------------------------------------------------------- | --------------------- |
 | **INFO**            | #start-here 🔒                   | ✍️                                                                                 | —                     |
 |                     | #rules 🔒                        | ✍️                                                                                 | —                     |
-|                     | #announcements 🔒                | staff + 🤖 season posts, "Now live", Monday recap                                  | #announcements        |
+|                     | #announcements 🔒                | staff + 🤖 season posts, "Now live", Monday recap, rule updates (@Captain)         | #announcements        |
 | **LEAGUE**          | #results 🔒                      | 🤖 confirmed results, pinging both teams                                           | #results              |
 |                     | #player-of-the-week 🔒           | 🤖 Mondays at noon ET                                                              | #player-of-the-week   |
 |                     | #achievements 🔒 (optional)      | 🤖 Epic and Legendary unlocks, every 10th level                                    | #achievements         |
