@@ -57,7 +57,7 @@ async function login() {
         <p class="mt-2 text-muted">RL uses your Discord account. Signing in puts you on the free agent list so captains can invite you.</p>
         <button
           type="button"
-          class="chamfer chamfer-sm ring-focus relative mt-8 inline-flex h-12 w-full items-center justify-center gap-3 bg-discord px-6 font-heading tracking-wide text-white uppercase [--chamfer-line:var(--color-discord)] hover:brightness-110 disabled:opacity-60"
+          class="chamfer chamfer-sm ring-focus relative mt-8 inline-flex h-12 w-full items-center justify-center gap-3 bg-discord px-6 font-heading text-white [--chamfer-line:var(--color-discord)] hover:brightness-110 disabled:opacity-60"
           :disabled="busy"
           :aria-busy="busy || undefined"
           @click="login"

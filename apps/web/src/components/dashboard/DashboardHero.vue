@@ -38,7 +38,7 @@ defineProps<{
             <p class="eyebrow-line text-muted">Dashboard</p>
             <UiBadge v-if="season" variant="accent">{{ season.name }} · {{ season.phase }}</UiBadge>
           </div>
-          <h1 id="dash-name" class="mt-2 font-heading text-4xl leading-[0.95] text-balance break-words uppercase sm:text-6xl">
+          <h1 id="dash-name" class="mt-2 font-heading text-4xl leading-[0.95] text-balance break-words sm:text-6xl">
             <span class="text-muted">Welcome back,</span> {{ name }}
           </h1>
           <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">

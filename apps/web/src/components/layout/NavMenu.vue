@@ -7,7 +7,8 @@ import type { NavGroup } from '@/config/site'
 import { isItemActive, navIcons } from './navIcons'
 
 /**
- * One category in the desktop header: a button that opens a panel of its pages. A mouse opens it by
+ * One category in the desktop header: a button that opens a full-width panel under the header (the
+ * category's name and one line about it, then its pages in a grid). A mouse opens it by
  * hovering (it closes again on leaving); a click, tap or key press opens it until it's dismissed.
  * The header owns `open`, so only one category is ever open.
  */
@@ -94,49 +95,71 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <li ref="root" class="relative flex" @pointerenter="onEnter" @pointerleave="onLeave" @focusout="onFocusOut">
+  <li ref="root" class="flex" @pointerenter="onEnter" @pointerleave="onLeave" @focusout="onFocusOut">
     <button
       ref="trigger"
       type="button"
       class="nav-link gap-1"
-      :class="active ? 'is-active' : open ? 'text-text!' : ''"
+      :class="[active ? 'is-active' : '', open ? 'is-open' : '']"
       :aria-expanded="open"
       :aria-controls="`${id}-panel`"
       @click="onClick"
       @keydown.down.prevent="onTriggerDown"
     >
       {{ group.label }}
-      <ChevronDown class="size-3.5 transition-transform" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
+      <ChevronDown class="size-3.5 opacity-70 transition-transform" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
     </button>
+    <!-- Positioned against the sticky header, so it spans the whole width. -->
     <div
       v-show="open"
       :id="`${id}-panel`"
       ref="panel"
-      class="chamfer absolute top-full left-0 z-40 mt-px w-72 border border-line-strong bg-surface-2 py-1.5 shadow-pop [--chamfer-line:var(--color-line-strong)]"
+      class="nav-panel absolute inset-x-0 top-full z-40 border-b border-line-strong shadow-pop"
       @keydown="onPanelKey"
     >
-      <ul :aria-label="group.label">
-        <li v-for="item in group.items" :key="item.to">
-          <RouterLink
-            :to="item.to"
-            class="group flex items-start gap-3 px-4 py-2.5 hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:outline-offset-[-2px]"
-            :aria-current="isItemActive(item, route.path) ? 'page' : undefined"
-            @click="close()"
-          >
-            <component
-              :is="navIcons[item.icon]"
-              class="mt-0.5 size-4 shrink-0 group-hover:text-text"
-              :class="isItemActive(item, route.path) ? 'text-text' : 'text-faint'"
-              aria-hidden="true"
-            />
-            <span class="min-w-0 flex-1">
-              <span class="block text-sm font-semibold text-text">{{ item.label }}</span>
-              <span class="block text-xs text-muted">{{ item.hint }}</span>
-            </span>
-            <span v-if="isItemActive(item, route.path)" class="mt-2 size-1.5 shrink-0 bg-text" aria-hidden="true" />
-          </RouterLink>
-        </li>
-      </ul>
+      <div class="mx-auto grid max-w-[90rem] grid-cols-[16rem_1fr] gap-10 px-6 py-7">
+        <div class="border-r border-line pr-8">
+          <p class="font-heading text-3xl text-text">{{ group.label }}</p>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{{ group.blurb }}</p>
+        </div>
+        <ul :aria-label="group.label" class="grid max-w-[60rem] content-start grid-cols-3 gap-x-4 gap-y-1">
+          <li v-for="item in group.items" :key="item.to">
+            <RouterLink
+              :to="item.to"
+              class="nav-item group relative flex items-start gap-3 px-3 py-3 focus-visible:outline-offset-[-2px]"
+              :class="isItemActive(item, route.path) ? 'is-current' : ''"
+              :aria-current="isItemActive(item, route.path) ? 'page' : undefined"
+              @click="close()"
+            >
+              <span class="grid size-9 shrink-0 place-items-center border border-line bg-surface-2 transition-colors group-hover:border-accent-dim group-hover:text-accent-strong" :class="isItemActive(item, route.path) ? 'border-accent-dim text-accent-strong' : 'text-muted'">
+                <component :is="navIcons[item.icon]" class="size-4" aria-hidden="true" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-heading text-[0.9375rem] text-text">{{ item.label }}</span>
+                <span class="mt-0.5 block text-xs leading-snug text-muted">{{ item.hint }}</span>
+              </span>
+            </RouterLink>
+          </li>
+        </ul>
+      </div>
     </div>
   </li>
 </template>
+
+<style scoped>
+.nav-panel {
+  background: linear-gradient(180deg, #120d19, #0e0b13);
+}
+.nav-item:hover,
+.nav-item:focus-visible {
+  background: var(--color-surface-2);
+}
+/* The page you're on: a violet bar down its left edge. */
+.nav-item.is-current::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0;
+  width: 2px;
+  background: var(--color-accent);
+}
+</style>

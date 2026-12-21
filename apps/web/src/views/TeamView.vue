@@ -164,7 +164,7 @@ watch(team, (t) => {
                     >
                       <MapRowArt :name="m.name" :image-url="m.imageUrl" />
                       <span class="min-w-0">
-                        <span class="block truncate font-heading text-2xl leading-tight uppercase">{{ m.name }}</span>
+                        <span class="block truncate font-heading text-2xl leading-tight">{{ m.name }}</span>
                         <span class="block truncate text-xs text-text/80">{{ m.mode }}</span>
                       </span>
                       <span class="tnum shrink-0 text-xl font-bold">{{ formatRecord(m.record) }}</span>

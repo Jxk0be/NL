@@ -139,7 +139,7 @@ function submit() {
           <div class="flex flex-col gap-2 text-sm text-muted">
             <p>Shown at the top of the season page. Use a wide 16:9 image; it's converted to WebP (1920px max).</p>
             <div v-if="!readonly" class="flex flex-wrap gap-2">
-              <label class="inline-flex h-11 cursor-pointer items-center border border-line bg-chip px-4 font-heading text-sm tracking-wide text-text uppercase hover:border-line-strong focus-within:outline-2 focus-within:outline-accent">
+              <label class="inline-flex h-11 cursor-pointer items-center border border-line bg-chip px-4 font-heading text-sm text-text hover:border-line-strong focus-within:outline-2 focus-within:outline-accent">
                 {{ season.banner_url ? 'Replace banner' : 'Upload banner' }}
                 <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" :disabled="busy" @change="onBanner" />
               </label>

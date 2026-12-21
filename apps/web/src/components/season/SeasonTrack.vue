@@ -111,12 +111,12 @@ const SPOKEN = { done: 'done', current: 'now', upcoming: 'to come' } as const
 .label {
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
+  font-size: 0.9375rem;
+  font-weight: 760;
+  font-stretch: 108%;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .note {

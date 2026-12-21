@@ -51,7 +51,7 @@ const logo = computed(() => (failed.value ? null : props.team.logoUrl))
             <p class="eyebrow-line text-muted">{{ team.seasonName }}<template v-if="division"> · {{ division }}</template></p>
             <h1
               id="team-name"
-              class="mt-2 font-heading text-3xl leading-[0.95] text-balance break-words uppercase sm:text-5xl"
+              class="mt-2 font-heading text-3xl leading-[0.95] text-balance break-words sm:text-5xl"
               :class="team.bannerUrl ? 'xl:text-6xl' : 'lg:text-7xl'"
             >{{ team.name }}</h1>
             <div class="mt-3 flex flex-wrap items-center gap-2">

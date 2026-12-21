@@ -21,7 +21,7 @@ function onFile(e: Event) {
     <p class="text-sm text-muted">A wide 3:1 image (1500 × 500, say) for the top of your team page. The whole image always shows; other shapes get blurred edges. It's converted to WebP (1600px wide max).</p>
     <div class="flex flex-wrap gap-2">
       <label
-        class="chamfer chamfer-sm relative inline-flex h-11 cursor-pointer items-center border border-line bg-chip px-4 font-heading text-sm tracking-wide text-text uppercase focus-within:outline-2 focus-within:outline-accent hover:border-line-strong"
+        class="chamfer chamfer-sm relative inline-flex h-11 cursor-pointer items-center border border-line bg-chip px-4 font-heading text-sm text-text focus-within:outline-2 focus-within:outline-accent hover:border-line-strong"
       >
         {{ bannerUrl ? 'Replace banner' : 'Upload banner' }}
         <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" :disabled="busy" @change="onFile" />

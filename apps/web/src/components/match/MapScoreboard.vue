@@ -64,7 +64,7 @@ const titleId = computed(() => `map-${props.map.number}`)
         <p class="eyebrow text-text/80 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)]">
           <span class="tnum">Map {{ String(map.number).padStart(2, '0') }}</span> · {{ map.mode }}
         </p>
-        <h3 :id="titleId" class="mt-1 font-heading text-3xl leading-none uppercase [text-shadow:0_2px_12px_rgb(0_0_0/0.85)] sm:text-4xl">
+        <h3 :id="titleId" class="mt-1 font-heading text-3xl leading-none [text-shadow:0_2px_12px_rgb(0_0_0/0.85)] sm:text-4xl">
           {{ map.map }}
         </h3>
         <p v-if="veto && veto.map === map.map" class="mt-1 text-xs text-text/80 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)]">

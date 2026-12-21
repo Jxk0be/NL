@@ -62,10 +62,10 @@ const active = computed(() => isNavActive('/playoffs', route.path))
   background: linear-gradient(180deg, #24133d, #110b1c);
   color: var(--color-accent-strong);
   font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 720;
+  font-stretch: 108%;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 /* The foil, faded in over the plate (a gradient can't transition). */

@@ -39,7 +39,7 @@ const sizes: Record<Size, string> = {
 
 // One cut corner (chamfer); the clip hides outside outlines, so focus is an inset violet ring.
 const classes = computed(() => [
-  'chamfer ring-focus relative inline-flex items-center justify-center gap-2 font-heading uppercase tracking-[0.08em] whitespace-nowrap',
+  'chamfer ring-focus relative inline-flex items-center justify-center gap-2 font-heading whitespace-nowrap',
   'transition-colors duration-150 select-none [--cut:10px]',
   'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   variants[props.variant],

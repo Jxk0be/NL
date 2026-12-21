@@ -62,6 +62,8 @@ export interface NavItem {
 
 export interface NavGroup {
   label: string
+  /** One sentence beside the links in the desktop menu panel. */
+  blurb: string
   items: readonly NavItem[]
 }
 
@@ -78,6 +80,7 @@ export const headerLinks: readonly NavLink[] = [
 export const navGroups: readonly NavGroup[] = [
   {
     label: 'League',
+    blurb: "The season, the table and the rules it's played under.",
     items: [
       { label: 'Season', hint: 'Dates, format and progress', to: '/season', icon: 'season' },
       { label: 'Standings', hint: 'Who is in front, by series win %', to: '/standings', icon: 'standings' },
@@ -91,6 +94,7 @@ export const navGroups: readonly NavGroup[] = [
   },
   {
     label: 'Teams',
+    blurb: "Every roster, every player, and who's moving where.",
     items: [
       { label: 'Rosters', hint: 'Every team this season', to: '/teams', icon: 'teams' },
       { label: 'Transactions', hint: 'Signings, departures and captain changes', to: '/transactions', icon: 'transactions' },
@@ -107,6 +111,7 @@ export const navGroups: readonly NavGroup[] = [
   },
   {
     label: 'Play',
+    blurb: "Things to do between your matches.",
     items: [
       { label: "Pick'em", hint: 'Call the winners, free to enter', to: '/pickem', icon: 'pickem' },
       { label: 'How-to videos', short: 'Videos', hint: 'Making a team and playing your matches', to: '/guides', icon: 'guides' },
@@ -114,6 +119,7 @@ export const navGroups: readonly NavGroup[] = [
   },
   {
     label: 'Watch',
+    blurb: "Live casts, replays and the people calling them.",
     items: [
       { label: 'Streams & Replays', short: 'Streams', hint: 'Live now and past matches', to: '/watch', icon: 'watch' },
       { label: 'Casters', hint: 'The people behind the mic', to: '/casters', icon: 'casters' },

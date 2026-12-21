@@ -225,7 +225,7 @@ watch(player, (p) => {
                       >
                         <MapRowArt :name="m.name" />
                         <span class="min-w-0">
-                          <span class="block truncate font-heading text-2xl leading-tight uppercase">{{ m.name }}</span>
+                          <span class="block truncate font-heading text-2xl leading-tight">{{ m.name }}</span>
                           <span class="tnum block text-xs text-text/80">{{ lineKd(m) }} K/D · {{ m.maps }} {{ m.maps === 1 ? 'map' : 'maps' }}</span>
                         </span>
                         <span class="tnum shrink-0 text-xl font-bold">{{ m.wins }}–{{ m.maps - m.wins }}</span>

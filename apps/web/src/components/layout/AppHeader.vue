@@ -38,13 +38,14 @@ async function login() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-line bg-rail/95 backdrop-blur-md print:hidden">
-    <div class="mx-auto flex h-topbar max-w-[90rem] items-center gap-4 px-4 sm:px-6">
-      <RouterLink to="/" class="shrink-0 py-1" :aria-label="`${site.name} home`">
-        <BrandLogo :size="38" decorative />
+  <header class="site-header sticky top-0 z-30 print:hidden">
+    <div class="mx-auto flex h-topbar max-w-[90rem] items-center gap-5 px-4 sm:px-6">
+      <RouterLink to="/" class="ring-focus shrink-0 py-1" :aria-label="`${site.name} home`">
+        <BrandLogo :size="34" decorative />
       </RouterLink>
+      <span class="hidden h-7 w-px bg-line-strong lg:block" aria-hidden="true" />
 
-      <nav aria-label="Main" class="main-nav hidden min-w-0 flex-1 justify-center lg:flex">
+      <nav aria-label="Main" class="main-nav hidden min-w-0 flex-1 self-stretch lg:flex">
         <ul class="flex items-stretch">
           <li v-for="item in links" :key="item.to" class="flex">
             <RouterLink
@@ -87,46 +88,70 @@ async function login() {
 </template>
 
 <style scoped>
+/*
+ * Dec 21, 2026 redesign (owner: look nothing like HSL): a violet-black bar, the nav left-aligned
+ * beside the logo in sentence case, the active page marked by a short violet tick, and categories
+ * that open a full-width panel (NavMenu). A faint violet horizon runs along the bottom edge.
+ */
+.site-header {
+  background: linear-gradient(180deg, rgb(16 11 23 / 0.97), rgb(11 9 14 / 0.97));
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-line);
+}
+.site-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(178 107 255 / 0.45) 30%, rgb(178 107 255 / 0.45) 70%, transparent);
+  pointer-events: none;
+}
 .main-nav :deep(.nav-link) {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: var(--spacing-topbar);
-  padding: 0 0.5rem;
+  height: 100%;
+  padding: 0 0.7rem;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 620;
+  font-stretch: 104%;
+  font-size: 0.9375rem;
+  letter-spacing: -0.005em;
   color: var(--color-muted);
   transition: color 150ms;
 }
-.main-nav :deep(.nav-link:hover) {
+.main-nav :deep(.nav-link:hover),
+.main-nav :deep(.nav-link.is-open) {
   color: var(--color-text);
 }
 .main-nav :deep(.nav-link:focus-visible) {
-  outline-offset: -4px;
+  outline-offset: -6px;
 }
-/* Active: bone text and a bone hairline on the header's bottom edge. */
+/* Active: bone text over a short violet tick on the header's bottom edge. */
 .main-nav :deep(.nav-link.is-active) {
   color: var(--color-text);
 }
-.main-nav :deep(.nav-link.is-active::after) {
+.main-nav :deep(.nav-link.is-active::after),
+.main-nav :deep(.nav-link.is-open::after) {
   content: '';
   position: absolute;
-  right: 0.5rem;
   bottom: -1px;
-  left: 0.5rem;
-  height: 2px;
-  background: var(--color-text);
+  left: 0.7rem;
+  z-index: 1;
+  width: 1.5rem;
+  height: 3px;
+  background: var(--color-accent);
+}
+.main-nav :deep(.nav-link.is-open:not(.is-active)::after) {
+  background: var(--color-line-strong);
 }
 @media (min-width: 80rem) {
   .main-nav :deep(.nav-link) {
-    padding: 0 1rem;
+    padding: 0 0.95rem;
   }
-  .main-nav :deep(.nav-link.is-active::after) {
-    right: 1rem;
-    left: 1rem;
+  .main-nav :deep(.nav-link.is-active::after),
+  .main-nav :deep(.nav-link.is-open::after) {
+    left: 0.95rem;
   }
 }
 </style>

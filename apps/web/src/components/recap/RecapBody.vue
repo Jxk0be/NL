@@ -28,7 +28,7 @@ defineProps<{ tiles: RecapTile[]; highlights: RecapHighlight[] }>()
           >
             <MapRowArt v-if="h.map" :name="h.map" />
             <span class="eyebrow text-muted">{{ h.title }}</span>
-            <span class="font-heading text-3xl leading-none uppercase">{{ h.value }}</span>
+            <span class="font-heading text-3xl leading-none">{{ h.value }}</span>
             <span class="text-sm text-text/80">{{ h.detail }}</span>
           </component>
         </li>

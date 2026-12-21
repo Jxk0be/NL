@@ -8,9 +8,11 @@ import { site } from '@/config/site'
 
 /**
  * The RL logo (the purple and silver R emblem). Variants:
- *  - full:   the artwork with the league name set under it (home, login, footer). `size` is the
- *            artwork's height; the name adds about a third below it.
- *  - lockup: a small emblem beside the name (header and menus; default)
+ *  - full:   the artwork with the league name set under it on one line (login, footer). `size` is
+ *            the artwork's height; the name adds about a fifth below it.
+ *  - lockup: the emblem beside the name on one line (header and menus; default)
+ * The name (Dec 21, 2026, replacing HSL's stacked, tracked-out caps): "Rift" in heavy expanded
+ * Archivo, "League" lighter and narrower beside it, sentence case, one baseline.
  *  - emblem: the face alone
  * The logo never animates. Files come from scripts/render-brand.py.
  */
@@ -31,7 +33,7 @@ const artWidth = computed(() => Math.round(props.size * ART_RATIO))
 // 480px tall covers anything up to 240px at 2x; bigger uses the 960px file.
 const artSrc = computed(() => (props.size * 2 <= 480 ? logoSmall : logoLarge))
 const emblemSrc = computed(() => (props.size * 2 <= 192 ? emblem : emblemLarge))
-const nameSize = computed(() => Math.max(14, Math.round(props.size * 0.2)))
+const nameSize = computed(() => Math.max(14, Math.round(props.size * 0.16)))
 </script>
 
 <template>
@@ -43,14 +45,11 @@ const nameSize = computed(() => Math.max(14, Math.round(props.size * 0.2)))
     :aria-hidden="decorative || undefined"
   >
     <img :src="artSrc" :width="artWidth" :height="size" alt="" draggable="false" decoding="async" />
-    <span class="mt-[0.15em] flex flex-col items-center font-heading leading-none" :style="{ fontSize: `${nameSize}px` }">
-      <!-- Letter spacing also adds a gap after the last letter; the negative margins drop it so every line centers. -->
-      <span class="-mr-[0.06em] tracking-[0.06em] text-text">{{ site.wordmark[0] }}</span>
-      <span class="mt-[0.2em] h-px w-[1.6em] bg-accent" />
-      <span class="mt-[0.7em] -mr-[0.5em] text-[0.42em] tracking-[0.5em] text-muted">{{ site.wordmark[1] }}</span>
+    <span class="brand-name mt-[0.35em]" :style="{ fontSize: `${nameSize}px` }">
+      <span class="brand-rift">{{ site.wordmark[0] }}</span><span class="brand-league">{{ site.wordmark[1] }}</span>
     </span>
   </span>
-  <span v-else class="inline-flex shrink-0 items-center gap-2.5 select-none" :aria-hidden="decorative || undefined">
+  <span v-else class="inline-flex shrink-0 items-center select-none" :class="variant === 'lockup' ? 'gap-2' : ''" :aria-hidden="decorative || undefined">
     <img
       :src="emblemSrc"
       :width="size"
@@ -60,10 +59,32 @@ const nameSize = computed(() => Math.max(14, Math.round(props.size * 0.2)))
       draggable="false"
       decoding="async"
     />
-    <span v-if="variant === 'lockup'" class="flex flex-col font-heading leading-none">
-      <span :style="{ fontSize: `${Math.round(size * 0.5)}px` }" class="tracking-[0.05em] text-text">{{ site.wordmark[0] }}</span>
-      <span :style="{ fontSize: `${Math.max(9, Math.round(size * 0.22))}px` }" class="mt-1 tracking-[0.42em] text-muted">{{ site.wordmark[1] }}</span>
+    <span v-if="variant === 'lockup'" class="brand-name" :style="{ fontSize: `${Math.round(size * 0.5)}px` }">
+      <span class="brand-rift">{{ site.wordmark[0] }}</span><span class="brand-league">{{ site.wordmark[1] }}</span>
     </span>
     <span v-if="variant === 'lockup' && !decorative" class="sr-only">{{ site.name }}</span>
   </span>
 </template>
+
+<style scoped>
+.brand-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.26em;
+  font-family: var(--font-display);
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-rift {
+  color: var(--color-text);
+  font-weight: 880;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
+}
+.brand-league {
+  color: var(--color-accent-strong);
+  font-weight: 460;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+</style>

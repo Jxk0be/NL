@@ -58,7 +58,7 @@ async function onConfirm() {
           <TeamLogo :name="c.name" :tag="c.tag" :logo-url="c.logoUrl" size="md" />
           <div class="min-w-0">
             <p class="eyebrow-line text-muted">{{ c.division ? `${c.division} champion` : 'Champion' }}</p>
-            <p class="truncate font-heading text-xl uppercase">{{ c.name }}</p>
+            <p class="truncate font-heading text-xl">{{ c.name }}</p>
           </div>
         </div>
       </div>

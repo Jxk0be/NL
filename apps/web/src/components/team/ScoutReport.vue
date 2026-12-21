@@ -45,7 +45,7 @@ const meeting = computed(() => props.scout.lastMeeting)
           <MapRowArt :name="r.name" :image-url="r.imageUrl" :dim="!r.scouted" />
           <span v-if="r.advice" class="absolute inset-y-0 left-0 w-1" :class="r.advice === 'play' ? 'bg-win' : 'bg-loss'" aria-hidden="true" />
           <span role="rowheader" class="min-w-0 py-2">
-            <span class="block truncate font-heading text-xl leading-tight uppercase" :class="r.scouted ? '' : 'text-muted'">{{ r.name }}</span>
+            <span class="block truncate font-heading text-xl leading-tight" :class="r.scouted ? '' : 'text-muted'">{{ r.name }}</span>
             <span v-if="r.advice" class="flex items-center gap-1 text-xs leading-tight font-semibold" :class="r.advice === 'play' ? 'text-win' : 'text-loss'">
               <svg viewBox="0 0 12 12" class="size-2.5 shrink-0" :class="r.advice === 'play' ? '' : 'rotate-180'" fill="currentColor" aria-hidden="true"><path d="M6 2l5 8H1z" /></svg>
               {{ r.advice === 'play' ? 'Play this' : 'Avoid this' }}
@@ -114,7 +114,7 @@ const meeting = computed(() => props.scout.lastMeeting)
             >
               <MapRowArt :name="m.map" :image-url="m.imageUrl" />
               <span class="min-w-0 flex-1 leading-tight">
-                <span class="block truncate font-heading text-xl leading-tight uppercase">{{ m.map }}</span>
+                <span class="block truncate font-heading text-xl leading-tight">{{ m.map }}</span>
                 <span class="block truncate text-xs text-text/80">{{ m.mode }}</span>
               </span>
               <span class="shrink-0 text-xs font-semibold" :class="m.won ? 'text-win' : 'text-loss'">{{ m.won ? 'Won' : 'Lost' }}</span>

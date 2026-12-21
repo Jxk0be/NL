@@ -63,14 +63,14 @@
   /* Discord's brand blurple: only for "Continue with Discord" and the Discord chip. */
   --color-discord: #5865f2;
   /* Height of the sticky header (sticky page bars sit under it with top-topbar). */
-  --spacing-topbar: 60px;
+  --spacing-topbar: 64px;
   /* Phone tab bar height (without the safe-area inset). */
   --spacing-tabbar: 64px;
 
   /* Type */
   --font-sans: 'Manrope Variable', Manrope, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Shape: sharp corners (rounded-full stays round for avatars and dots) */
@@ -130,12 +130,15 @@
   text-transform: uppercase;
 }
 
-/* Display headings: Big Shoulders Display, heavy, uppercase. */
+/*
+ * Display headings: Archivo, heavy and a little expanded, in sentence case with tight tracking
+ * (Dec 21, 2026: replaced HSL's condensed uppercase Big Shoulders). Never set it in all caps.
+ */
 @utility font-heading {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-weight: 760;
+  font-stretch: 110%;
+  letter-spacing: -0.018em;
 }
 
 /* Eyebrow with a short gold hairline in front (the text keeps its own color). */
@@ -268,11 +271,11 @@
 /* Giant page titles. */
 @utility title-xl {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  line-height: 0.9;
+  font-weight: 820;
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+  font-size: clamp(2.375rem, 5.6vw, 4.5rem);
+  line-height: 0.98;
   text-wrap: balance;
 }
 

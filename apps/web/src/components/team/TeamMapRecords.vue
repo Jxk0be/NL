@@ -21,7 +21,7 @@ defineProps<{ modes: ScoutMode[] }>()
           class="relative isolate flex min-h-14 flex-1 items-center justify-between gap-3 overflow-hidden border-b border-line pr-5 pl-4 [text-shadow:0_1px_8px_rgb(0_0_0/0.9)] last:border-b-0"
         >
           <MapRowArt :name="r.name" :image-url="r.imageUrl" />
-          <span class="min-w-0 truncate font-heading text-xl leading-tight uppercase">{{ r.name }}</span>
+          <span class="min-w-0 truncate font-heading text-xl leading-tight">{{ r.name }}</span>
           <span class="tnum shrink-0 font-semibold">{{ formatRecord(r.theirs) }}</span>
         </li>
       </ul>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
+import TeamLogo from '@/components/ui/TeamLogo.vue'
+import LeagueTime from '@/components/match/LeagueTime.vue'
+import SeasonTrack from '@/components/season/SeasonTrack.vue'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiBadge from '@/components/ui/UiBadge.vue'
 import UiCountdown from '@/components/ui/UiCountdown.vue'
 import UiLoadGate from '@/components/ui/UiLoadGate.vue'
 import { useReady } from '@/composables/useReady'
@@ -10,16 +12,14 @@ import MatchCard from '@/components/match/MatchCard.vue'
 import StandingsTable from '@/components/stats/StandingsTable.vue'
 import { site } from '@/config/site'
 import { homeContent as c } from '@/content/home'
-import { currentWeek, useSeasonSchedule } from '@/composables/useMatches'
+import { currentWeek, useMyNextMatch, useSeasonSchedule, type MatchCardData } from '@/composables/useMatches'
 import { useLeaderboards, useStandings } from '@/composables/useStats'
 import { formatWinPct } from '@/lib/leaderboard'
-import { byPlay } from '@/lib/matchGroups'
 import { useLiveBroadcasts } from '@/composables/useBroadcasts'
 import { streamPlatform } from '@/lib/broadcast'
-import { formatLeagueTime, toZoned } from '@/lib/time'
-import { ArrowRight } from 'lucide-vue-next'
+import { weekBoard } from '@/lib/homeWeek'
+import { getSeasonPhase, seasonSteps, stepDates } from '@/lib/seasonPhase'
 import LandingPage from '@/components/home/LandingPage.vue'
-import HeroBackdrop from '@/components/home/HeroBackdrop.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -36,6 +36,7 @@ const ready = useReady(
     loading.value ||
     standingsLoading.value ||
     boardsLoading.value ||
+    myMatchLoading.value ||
     !liveLoaded.value,
 )
 
@@ -43,24 +44,52 @@ const now = Date.now()
 const week = computed(() => (matches.value.length ? currentWeek(matches.value, now) : null))
 const inSeason = computed(() => season.value?.status === 'regular' || season.value?.status === 'playoffs')
 
-// Tonight (league date) or the next match night.
-const upcoming = computed(() =>
-  matches.value
-    // Matches without an agreed time yet (team-scheduled) only show once they have one.
-    .filter((m) => !m.timeTbd && new Date(m.scheduledAt).getTime() > now - 3 * 3600_000 && !['confirmed', 'forfeit', 'cancelled'].includes(m.status))
-    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
-)
-const nextNight = computed(() => {
-  const first = upcoming.value[0]
-  if (!first) return null
-  const date = toZoned(first.scheduledAt, season.value?.timezone).date
-  return {
-    date,
-    isTonight: date === toZoned(new Date(now).toISOString(), season.value?.timezone).date,
-    startsAt: first.scheduledAt,
-    matches: upcoming.value.filter((m) => toZoned(m.scheduledAt, season.value?.timezone).date === date).sort(byPlay),
-  }
+const tz = computed(() => season.value?.timezone)
+/** This league week, Monday to Sunday (or the next week with matches). */
+const board = computed(() => weekBoard(matches.value, now, tz.value ?? undefined))
+
+const { matchId: myMatchId, loading: myMatchLoading } = useMyNextMatch()
+const myMatch = computed(() => matches.value.find((m) => m.id === myMatchId.value) ?? null)
+const mySide = computed(() => {
+  const m = myMatch.value
+  const id = auth.team?.id
+  if (!m || !id) return null
+  return m.home.id === id ? { us: m.home, them: m.away } : { us: m.away, them: m.home }
 })
+
+const hasPreseason = computed(() => matches.value.some((m) => m.stage === 'preseason'))
+const steps = computed(() => (season.value ? seasonSteps(season.value, hasPreseason.value) : []))
+const phaseKey = computed(() => (season.value ? getSeasonPhase(season.value, new Date(now), hasPreseason.value) : null))
+const stepNotes = computed(() => (season.value ? stepDates(season.value) : {}))
+
+const statusLine = computed(() => {
+  const s = season.value
+  if (!s) return c.status
+  if (inSeason.value && week.value) return `${s.name}, week ${week.value} of ${s.regular_weeks}`
+  if (s.status === 'signups') return `${s.name}, signups are open`
+  return s.name
+})
+const subLine = computed(() => {
+  const b = board.value
+  if (b?.current) {
+    const left = b.days.flatMap((d) => d.matches).filter((m) => !SETTLED.includes(m.status)).length
+    return left
+      ? `${b.total} ${b.total === 1 ? 'match' : 'matches'} this week, ${left} still to play.`
+      : `All ${b.total} of this week's matches are played.`
+  }
+  if (b) return `The next matches start the week of ${b.days[0]!.day}.`
+  if (season.value?.status === 'signups') return 'Build your roster or find a team before the season starts.'
+  return c.intro
+})
+
+const SETTLED = ['confirmed', 'forfeit']
+function scoreOf(m: MatchCardData, side: 'home' | 'away') {
+  if (m.status === 'forfeit') return m.forfeitTeamId === m[side].id || m.doubleForfeit ? 'FF' : 'W'
+  return side === 'home' ? m.homeSeries : m.awaySeries
+}
+const won = (m: MatchCardData, side: 'home' | 'away') => SETTLED.includes(m.status) && m.winnerTeamId === m[side].id
+const lost = (m: MatchCardData, side: 'home' | 'away') => SETTLED.includes(m.status) && m.winnerTeamId !== m[side].id
+
 const latest = computed(() =>
   matches.value
     .filter((m) => (m.status === 'confirmed' || m.status === 'forfeit') && m.counted)
@@ -80,42 +109,49 @@ const leaders = computed(() =>
   <!-- Logged out: the landing page (its own data and load gate) -->
   <LandingPage v-if="!auth.isSignedIn" />
 
+  <!--
+    Signed in (redesigned Dec 21, 2026, to look nothing like HSL): a personal greeting over the
+    emblem, your next match beside it, then the week board (every day of this league week and its
+    matches), then results, the table and the leaders.
+  -->
   <UiLoadGate v-else :ready="ready" label="Loading the home page…">
-    <!-- Signed in -->
-      <section class="relative isolate overflow-hidden border-b border-line bg-bg" aria-labelledby="home-title">
-        <HeroBackdrop class="-z-10" focus="right" />
-        <div class="relative mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-14 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <RouterLink
-              to="/dashboard"
-              class="rise chamfer ring-focus texture-crack relative mb-8 flex items-center justify-between gap-4 border border-line bg-surface/90 p-4 transition-colors hover:border-line-strong hover:bg-surface-2 hover:[--chamfer-line:var(--color-line-strong)]"
-            >
-              <span>
-                <span class="eyebrow block text-faint">Your dashboard</span>
-                <span class="font-heading text-xl">Next match, to-dos and your team</span>
-              </span>
-              <ArrowRight class="size-5 shrink-0 text-text" aria-hidden="true" />
-            </RouterLink>
-            <span class="rise inline-block" style="--rise-delay: 100ms"><UiBadge variant="accent">
-              <template v-if="season && inSeason && week">{{ season.name }} · Week {{ week }}</template>
-              <template v-else-if="season">{{ season.name }} · {{ season.status === 'signups' ? 'Signups open' : season.status }}</template>
-              <template v-else>{{ c.status }}</template>
-            </UiBadge></span>
-            <p class="rise eyebrow-line mt-6 text-muted" style="--rise-delay: 160ms">{{ c.eyebrow }}</p>
-            <h1 id="home-title" class="rise title-xl mt-3 [text-shadow:0_4px_24px_rgb(0_0_0/0.6)]" style="--rise-delay: 240ms">{{ c.headline }}</h1>
-            <p class="rise mt-6 max-w-xl text-lg text-muted" style="--rise-delay: 340ms">{{ c.intro }}</p>
-            <div class="rise mt-8 flex flex-wrap gap-3" style="--rise-delay: 440ms">
-              <UiButton :to="inSeason ? '/matches' : '/season'" variant="accent" size="lg">{{ inSeason ? 'See the schedule' : 'Season hub' }}</UiButton>
-              <UiButton :href="site.discordInviteUrl" variant="secondary" size="lg">Discord</UiButton>
-            </div>
+    <section class="home-hero relative isolate overflow-hidden border-b border-line" aria-labelledby="home-title">
+      <div class="hero-emblem pointer-events-none absolute -z-10" aria-hidden="true"><BrandLogo variant="emblem" :size="620" decorative /></div>
+      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 pt-12 pb-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_22rem] lg:items-end">
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-accent-strong">{{ statusLine }}</p>
+          <h1 id="home-title" class="title-xl mt-3 break-words">Welcome back, {{ auth.displayName }}.</h1>
+          <p class="mt-4 max-w-xl text-lg text-muted">{{ subLine }}</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <UiButton to="/dashboard" variant="accent" size="lg">Open your dashboard</UiButton>
+            <UiButton :to="inSeason ? '/matches' : '/season'" variant="secondary" size="lg">{{ inSeason ? 'Full schedule' : 'Season hub' }}</UiButton>
           </div>
-          <div class="relative hidden justify-center lg:flex"><BrandLogo :size="360" variant="full" decorative /></div>
         </div>
-      </section>
 
-    <div class="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-14 sm:px-6">
+        <aside v-if="myMatch && mySide" class="next-card chamfer relative border border-accent-dim p-5 [--chamfer-line:var(--color-accent-dim)]" aria-labelledby="my-match-title">
+          <p id="my-match-title" class="text-sm font-semibold text-accent-strong">Your next match</p>
+          <div class="mt-3 flex items-center gap-3">
+            <TeamLogo :tag="mySide.us.tag" :name="mySide.us.name" :logo-url="mySide.us.logoUrl" size="md" decorative />
+            <span class="font-heading text-sm text-muted">vs</span>
+            <TeamLogo :tag="mySide.them.tag" :name="mySide.them.name" :logo-url="mySide.them.logoUrl" size="md" decorative />
+            <span class="min-w-0 flex-1 truncate font-heading text-xl">{{ mySide.them.name }}</span>
+          </div>
+          <p class="mt-3 text-sm text-muted">
+            <template v-if="myMatch.timeTbd">No time agreed yet</template>
+            <LeagueTime v-else :iso="myMatch.scheduledAt" :timezone="tz ?? undefined" />
+          </p>
+          <p v-if="!myMatch.timeTbd" class="mt-1 text-sm"><UiCountdown :to="myMatch.scheduledAt" compact ended-label="Under way" /></p>
+          <UiButton :to="`/matches/${myMatch.id}`" size="sm" class="mt-4">Open the match</UiButton>
+        </aside>
+      </div>
+      <div v-if="!board && steps.length" class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="border-t border-line py-4"><SeasonTrack :steps="steps" :current-key="phaseKey" :notes="stepNotes" /></div>
+      </div>
+    </section>
+
+    <div class="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-12 sm:px-6">
       <!-- Live now -->
-      <section v-if="live.length" v-reveal aria-labelledby="live-title">
+      <section v-if="live.length" aria-labelledby="live-title">
         <h2 id="live-title" class="mb-4 flex items-center gap-2 font-heading text-2xl">
           <span class="size-2.5 animate-pulse rounded-full bg-live motion-reduce:animate-none" aria-hidden="true" />
           Live now
@@ -131,28 +167,55 @@ const leaders = computed(() =>
         </ul>
       </section>
 
-      <!-- Next match night -->
-      <section v-if="nextNight" v-reveal aria-labelledby="next-title">
-        <template v-if="nextNight">
-          <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p class="eyebrow-line text-muted">{{ nextNight.isTonight ? "Today's matches" : 'Next matches' }}</p>
-              <h2 id="next-title" class="mt-1 font-heading text-3xl">{{ formatLeagueTime(nextNight.startsAt, season?.timezone) }}</h2>
-            </div>
-            <UiCountdown :to="nextNight.startsAt" ended-label="Matches are on" />
+      <!-- The week board -->
+      <section v-if="board" aria-labelledby="week-title">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="week-title" class="font-heading text-3xl">{{ board.current ? 'This week' : `Week of ${board.days[0]!.day}` }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ board.days[0]!.day }} to {{ board.days[6]!.day }}. Times are in your time zone.</p>
           </div>
-          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2" :class="nextNight.matches.length % 4 ? 'lg:grid-cols-3' : 'xl:grid-cols-4'">
-            <li v-for="(m, i) in nextNight.matches" :key="m.id" v-reveal="i * 70" class="min-w-0"><MatchCard :match="m" /></li>
-          </ul>
-        </template>
+          <RouterLink to="/matches" class="text-sm link">All matches</RouterLink>
+        </div>
+        <ol class="week-board grid grid-cols-1 gap-px border border-line bg-line lg:grid-cols-7">
+          <li
+            v-for="d in board.days"
+            :key="d.date"
+            class="day relative min-w-0 bg-surface p-3"
+            :class="[d.isToday ? 'is-today' : '', d.isPast ? 'is-past' : '', !d.matches.length && !d.isToday ? 'max-lg:hidden' : '']"
+            :aria-current="d.isToday ? 'date' : undefined"
+          >
+            <p class="flex items-baseline justify-between gap-2">
+              <span class="font-heading text-lg">{{ d.weekday }}</span>
+              <span class="text-xs text-muted">{{ d.isToday ? 'Today' : d.day }}</span>
+            </p>
+            <ul v-if="d.matches.length" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              <li v-for="m in d.matches" :key="m.id">
+                <RouterLink :to="`/matches/${m.id}`" class="board-match ring-focus block border border-line bg-surface-2 px-2.5 py-2" :class="m.broadcastLive ? 'is-live' : ''">
+                  <span v-for="side in (['home', 'away'] as const)" :key="side" class="flex items-center gap-2 py-0.5">
+                    <TeamLogo :tag="m[side].tag" :logo-url="m[side].logoUrl" size="sm" decorative />
+                    <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="lost(m, side) ? 'text-faint' : 'text-text'" :title="m[side].name">{{ m[side].name }}</span>
+                    <span v-if="SETTLED.includes(m.status)" class="tnum text-sm" :class="won(m, side) ? 'text-text' : 'text-faint'">{{ scoreOf(m, side) }}</span>
+                  </span>
+                  <span class="mt-1 block text-xs" :class="m.broadcastLive ? 'text-accent-strong' : 'text-muted'">
+                    <template v-if="m.broadcastLive">Live now</template>
+                    <template v-else-if="SETTLED.includes(m.status)">Final</template>
+                    <LeagueTime v-else :iso="m.scheduledAt" :timezone="tz ?? undefined" short />
+                  </span>
+                  <span class="sr-only">{{ m.home.name }} vs {{ m.away.name }}</span>
+                </RouterLink>
+              </li>
+            </ul>
+            <p v-else class="mt-3 text-xs text-faint">No matches</p>
+          </li>
+        </ol>
       </section>
 
-      <div v-if="latest.length || standings.length" v-reveal class="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <div v-if="latest.length || standings.length" class="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr]">
         <!-- Latest results -->
         <section v-if="latest.length" aria-labelledby="results-title">
           <div class="mb-4 flex items-end justify-between">
             <h2 id="results-title" class="font-heading text-2xl">Latest results</h2>
-            <RouterLink to="/matches" class="text-sm link">All matches →</RouterLink>
+            <RouterLink to="/matches" class="text-sm link">All results</RouterLink>
           </div>
           <ul class="grid grid-cols-1 gap-2">
             <li v-for="m in latest" :key="m.id" class="min-w-0"><MatchCard :match="m" layout="row" /></li>
@@ -164,7 +227,7 @@ const leaders = computed(() =>
           <section v-if="standings.length" aria-labelledby="top-title">
             <div class="mb-4 flex items-end justify-between">
               <h2 id="top-title" class="font-heading text-2xl">Top of the table</h2>
-              <RouterLink to="/standings" class="text-sm link">Standings →</RouterLink>
+              <RouterLink to="/standings" class="text-sm link">Standings</RouterLink>
             </div>
             <StandingsTable :rows="standings.slice(0, 3)" :cutoff="0" caption="Top 3 teams" compact />
           </section>
@@ -172,7 +235,7 @@ const leaders = computed(() =>
             <h2 id="leaders-title" class="mb-4 font-heading text-2xl">Season leaders</h2>
             <dl class="chamfer relative grid grid-cols-3 gap-px overflow-hidden border border-line bg-line">
               <div v-for="l in leaders" :key="l.label" class="min-w-0 bg-surface px-3 py-4 sm:px-4">
-                <dt class="eyebrow text-muted">{{ l.label }}</dt>
+                <dt class="text-xs font-semibold text-muted">{{ l.label }}</dt>
                 <dd class="tnum mt-1 text-xl font-bold text-text sm:text-2xl">{{ l.value }}</dd>
                 <dd class="mt-1 truncate text-xs">
                   <RouterLink v-if="l.row?.user_id" :to="`/players/${l.row.user_id}`" class="link-hover">{{ l.row.name }}</RouterLink>
@@ -184,24 +247,11 @@ const leaders = computed(() =>
         </div>
       </div>
 
-      <!-- League pillars (signed in, before the season has results) -->
-      <section v-if="!latest.length" v-reveal aria-labelledby="pillars-title">
-        <p class="eyebrow-line text-faint">The league</p>
-        <h2 id="pillars-title" class="mt-3 font-heading text-3xl sm:text-4xl">Built like a pro circuit</h2>
-        <div class="chamfer relative mt-8 grid grid-cols-1 gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
-          <article v-for="(p, i) in c.pillars" :key="p.title" class="bg-surface p-6 sm:p-8">
-            <p class="tnum text-sm font-bold text-faint" aria-hidden="true">0{{ i + 1 }}</p>
-            <h3 class="mt-3 font-heading text-xl">{{ p.title }}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">{{ p.body }}</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Looking for players -->
-      <section v-reveal aria-labelledby="cta-title" class="chamfer texture-crack relative flex flex-col gap-6 border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <!-- Players and teams finding each other -->
+      <section aria-labelledby="cta-title" class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="cta-title" class="font-heading text-2xl">Looking for players?</h2>
-          <p class="mt-1 max-w-lg text-sm text-muted">Free agents post on the board and in Discord. Captains can invite them while they have an open spot.</p>
+          <h2 id="cta-title" class="font-heading text-2xl">Short a player, or looking for a team?</h2>
+          <p class="mt-1 max-w-lg text-sm text-muted">Free agents post on the board and in Discord, and captains can invite them while they have an open spot.</p>
         </div>
         <div class="flex flex-wrap gap-3">
           <UiButton to="/free-agents">Free agents</UiButton>
@@ -211,3 +261,50 @@ const leaders = computed(() =>
     </div>
   </UiLoadGate>
 </template>
+
+<style scoped>
+/* Violet-black field lit from the upper right, with the emblem large and faint behind it. */
+.home-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% 0%, rgb(178 107 255 / 0.16), transparent 60%),
+    linear-gradient(180deg, #120c1a, var(--color-bg));
+}
+.hero-emblem {
+  top: 50%;
+  right: -6rem;
+  opacity: 0.13;
+  transform: translateY(-50%);
+}
+@media (max-width: 63.99rem) {
+  .hero-emblem {
+    right: -12rem;
+    opacity: 0.08;
+  }
+}
+.next-card {
+  background: linear-gradient(160deg, rgb(178 107 255 / 0.12), rgb(18 13 25 / 0.92) 55%);
+  backdrop-filter: blur(6px);
+}
+.day.is-today {
+  background: #150f1d;
+}
+.day.is-today::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-accent);
+}
+.day.is-past .board-match {
+  opacity: 0.75;
+}
+.board-match {
+  transition: border-color 150ms;
+}
+.board-match:hover {
+  border-color: var(--color-line-strong);
+}
+.board-match.is-live {
+  border-color: var(--color-accent-dim);
+}
+</style>

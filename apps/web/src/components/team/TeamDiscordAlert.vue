@@ -76,7 +76,7 @@ async function copyInvite() {
           :href="site.discordInviteUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-9 items-center gap-2 rounded-md bg-discord px-3.5 font-heading text-sm tracking-wide text-white uppercase hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          class="inline-flex h-9 items-center gap-2 rounded-md bg-discord px-3.5 font-heading text-sm text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <DiscordGlyph class="size-4" />{{ meMissing ? 'Join the Discord now' : 'Join the Discord' }}<span class="sr-only"> (opens in a new tab)</span>
         </a>

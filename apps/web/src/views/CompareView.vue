@@ -248,7 +248,7 @@ const kdWinner = (a: { kills: number; deaths: number } | null, b: { kills: numbe
                   <th
                     scope="row"
                     class="truncate pr-2 text-left"
-                    :class="g.title === 'Maps' ? 'py-3.5 pl-2 font-heading text-lg leading-tight uppercase' : 'py-2 font-medium'"
+                    :class="g.title === 'Maps' ? 'py-3.5 pl-2 font-heading text-lg leading-tight' : 'py-2 font-medium'"
                     :title="l.name"
                   >
                     <template v-if="g.title === 'Maps'">

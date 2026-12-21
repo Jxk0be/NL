@@ -82,7 +82,7 @@ const tabId = (v: string) => `${id}-tab-${v}`
         :aria-selected="model === tab.value"
         :aria-controls="`${id}-panel`"
         :tabindex="model === tab.value ? 0 : -1"
-        class="flex shrink-0 items-center gap-2 font-heading text-base tracking-[0.08em] whitespace-nowrap uppercase transition-colors"
+        class="flex shrink-0 items-center gap-2 font-heading text-base whitespace-nowrap transition-colors"
         :class="
           variant === 'pill'
             ? [

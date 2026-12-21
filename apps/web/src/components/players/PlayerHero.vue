@@ -77,7 +77,7 @@ async function copyId(id: string) {
         <UiAvatar :src="avatarUrl" :name="name" size="xl" decorative class="ring-4 ring-bg/70" />
         <div class="min-w-0 flex-1">
           <p class="eyebrow-line text-muted">{{ eyebrow }}</p>
-          <h1 id="player-name" class="mt-2 font-heading text-4xl leading-[0.95] text-balance break-words uppercase sm:text-6xl">{{ name }}</h1>
+          <h1 id="player-name" class="mt-2 font-heading text-4xl leading-[0.95] text-balance break-words sm:text-6xl">{{ name }}</h1>
 
           <p v-if="activisionId" class="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm">
             <span class="eyebrow text-faint">Activision ID</span>
