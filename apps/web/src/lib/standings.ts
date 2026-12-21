@@ -5,7 +5,7 @@
  * "Deciding map" = the last map of each series (the map that settled it).
  */
 
-import { SERIES_WINS } from './reporting'
+import { winsNeeded } from './reporting'
 
 export interface ResultMap {
   number: number
@@ -18,10 +18,12 @@ export interface Result {
   awayTeamId: string
   winnerTeamId: string | null
   maps: ResultMap[]
-  /** The team that forfeited: a 2–0 loss for it (as in the database's match_results_v). */
+  /** The team that forfeited: a 3–0 loss for it in a best-of-5 (as in the database's match_results_v). */
   forfeitTeamId?: string | null
-  /** Both teams forfeited (no time agreed by the deadline): a 0–2 loss for each. */
+  /** Both teams forfeited (no time agreed by the deadline): a 0–3 loss for each in a best-of-5. */
   doubleForfeit?: boolean
+  /** The match's best-of (forfeits count wins_needed(best_of) maps); 5 when missing. */
+  bestOf?: number | null
 }
 
 export interface StandingRow {
@@ -68,7 +70,7 @@ export function computeStandings(teams: { id: string; name: string }[], results:
       for (const t of [home, away]) {
         t.played++
         t.losses++
-        t.mapsLost += SERIES_WINS
+        t.mapsLost += winsNeeded(r.bestOf)
       }
       continue
     }
@@ -84,8 +86,8 @@ export function computeStandings(teams: { id: string; name: string }[], results:
     }
     if (r.forfeitTeamId) {
       const [winner, loser] = r.forfeitTeamId === r.homeTeamId ? [away, home] : [home, away]
-      winner.mapsWon += SERIES_WINS
-      loser.mapsLost += SERIES_WINS
+      winner.mapsWon += winsNeeded(r.bestOf)
+      loser.mapsLost += winsNeeded(r.bestOf)
       continue
     }
     for (const m of r.maps) {

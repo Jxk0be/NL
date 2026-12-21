@@ -22,6 +22,9 @@ begin
    where id in (v_cap, v_co, v_p, v_late);
 
   -- Reuse the active season if there is one (only one may exist); force signups for this test.
+  -- The live season may already have its own (ranged) divisions; park it as draft
+  -- (rolled back) so this test works in a season of its own.
+  update public.seasons set status = 'draft' where status in ('signups', 'regular', 'playoffs');
   select id into v_season from public.seasons where status in ('signups', 'regular', 'playoffs');
   if v_season is null then
     insert into public.seasons (name, status) values ('TM Test ' || gen_random_uuid(), 'signups') returning id into v_season;

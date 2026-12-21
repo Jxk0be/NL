@@ -74,6 +74,8 @@ begin
   values (v_season, 4, v_a, v_b, now() - interval '25 hours', now() - interval '25 hours') returning id into v_m4;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 5, v_a, v_b, now() + interval '1 day', now() + interval '1 day') returning id into v_future;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m1, v_m2, v_m3, v_m4, v_future);
 
   -- Uploaded screenshots for every match/team/map.
   foreach x in array array[v_m1, v_m2, v_m3, v_m4, v_future] loop
@@ -303,6 +305,8 @@ begin
   update public.game_modes set series_slot = 1 where id = v_mode2;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 6, v_a, v_b, now() - interval '1 hour', now() - interval '1 hour') returning id into v_m5;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m5);
   begin
     perform public.submit_report_as(u[1], v_m5, pg_temp.rep(v_m5, v_a, array[250, 200, 6, 3], v_mode, v_map, false), 'site');
     raise exception 'FAIL: wrong mode on a fixed slot accepted';

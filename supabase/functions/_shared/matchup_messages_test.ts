@@ -159,7 +159,8 @@ Deno.test('staff notices carry the decision and the forfeit count', () => {
   const ff = { action: 'forfeit', reason: 'No show', side: 'away', overturned: true } as const
   const loser = staffActionNotice(M, ff, { team: B, forfeits: 2 }, SITE)
   assertEquals(title(loser), 'Forfeit: BRV')
-  assert(desc(loser).includes('**Alpha** wins 2–0'))
+  assert(desc(loser).includes('**Alpha** wins 3–0'))
+  assert(desc(staffActionNotice({ ...M, bestOf: 7 }, ff, null, SITE)).includes('**Alpha** wins 4–0'))
   assert(desc(loser).includes('replaces the earlier result'))
   assert(desc(loser).includes('**forfeit 2**'))
   const winner = staffActionNotice(M, ff, { team: A, forfeits: 0 }, SITE)
@@ -167,6 +168,6 @@ Deno.test('staff notices carry the decision and the forfeit count', () => {
 
   const dbl = staffActionNotice(M, { action: 'forfeit', reason: 'Neither showed', side: 'both', overturned: false }, { team: A, forfeits: 1 }, SITE)
   assertEquals(title(dbl), 'Double forfeit')
-  assert(desc(dbl).includes('Both teams lose 0–2'))
+  assert(desc(dbl).includes('Both teams lose 0–3'))
   assert(desc(dbl).includes('forfeit 1 of 2'))
 })

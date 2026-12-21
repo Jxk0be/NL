@@ -41,6 +41,9 @@ begin
    where id in (v_cap, v_mgr, v_p2, v_p3, v_p4, v_top, v_staff, v_owner);
   insert into public.staff_roles (user_id, role) values (v_staff, 'admin'), (v_owner, 'owner');
 
+  -- The live season may already have its own (ranged) divisions; park it as draft
+  -- (rolled back) so this test works in a season of its own.
+  update public.seasons set status = 'draft' where status in ('signups', 'regular', 'playoffs');
   select id into v_season from public.seasons where status in ('signups', 'regular', 'playoffs');
   if v_season is null then
     insert into public.seasons (name, status) values ('TA Test ' || gen_random_uuid(), 'signups') returning id into v_season;

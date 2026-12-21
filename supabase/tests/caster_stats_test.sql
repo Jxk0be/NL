@@ -40,6 +40,8 @@ begin
   values (v_season, 1, v_a, v_b, now() - interval '2 hours', now() - interval '2 hours') returning id into v_m;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 2, v_a, v_b, now() + interval '1 day', now() + interval '1 day') returning id into v_future;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m, v_future);
   update public.matches set broadcast_by = u[3] where id = v_m;
   select coalesce(max(id), 0) into v_outbox from public.notifications_outbox;
 
@@ -235,6 +237,7 @@ begin
   -- for is locked for stats until Staff enter the score; the override records it as played now.
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at, play_by, time_tbd)
   values (v_season, 3, v_a, v_b, now() + interval '3 days', now() + interval '3 days', now() + interval '3 days', true) returning id into v_tbd;
+  update public.matches set best_of = 3 where id = v_tbd;
   update public.game_modes set series_slot = null;
   insert into public.game_modes (name) values ('HP ' || gen_random_uuid()) returning id into v_mode;
   insert into public.maps (name) values ('Map ' || gen_random_uuid()) returning id into v_map;

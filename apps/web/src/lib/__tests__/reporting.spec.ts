@@ -26,20 +26,35 @@ describe('seriesState and mapsNeeded', () => {
       { homeScore: 250, awayScore: 200 },
       { homeScore: 3, awayScore: 4 },
       { homeScore: 6, awayScore: 5 },
-    ])
+    ], 3)
     expect(s).toEqual({ home: 2, away: 1, decidedAt: 2, finished: true })
   })
 
-  it('shows 2 maps to start, a third while undecided, never more than 3', () => {
-    expect(mapsNeeded([])).toBe(2)
-    expect(mapsNeeded([{ homeScore: 1, awayScore: 0 }, { homeScore: 0, awayScore: 1 }])).toBe(3)
-    expect(mapsNeeded([{ homeScore: 1, awayScore: 0 }, { homeScore: 1, awayScore: 0 }])).toBe(2)
+  it('a best-of-5 (the default) needs 3 map wins', () => {
+    const maps = [
+      { homeScore: 250, awayScore: 200 },
+      { homeScore: 3, awayScore: 6 },
+      { homeScore: 3, awayScore: 2 },
+      { homeScore: 220, awayScore: 250 },
+      { homeScore: 6, awayScore: 4 },
+    ]
+    expect(seriesState(maps.slice(0, 3))).toEqual({ home: 2, away: 1, decidedAt: -1, finished: false })
+    expect(seriesState(maps)).toEqual({ home: 3, away: 2, decidedAt: 4, finished: true })
+    expect(mapsNeeded([])).toBe(3)
+    expect(mapsNeeded(maps.slice(0, 3))).toBe(4)
+    expect(mapsNeeded(maps.slice(0, 4))).toBe(5)
+  })
+
+  it('best-of-3: shows 2 maps to start, a third while undecided, never more than 3', () => {
+    expect(mapsNeeded([], 3)).toBe(2)
+    expect(mapsNeeded([{ homeScore: 1, awayScore: 0 }, { homeScore: 0, awayScore: 1 }], 3)).toBe(3)
+    expect(mapsNeeded([{ homeScore: 1, awayScore: 0 }, { homeScore: 1, awayScore: 0 }], 3)).toBe(2)
     expect(
       mapsNeeded([
         { homeScore: 1, awayScore: 0 },
         { homeScore: 0, awayScore: 1 },
         { homeScore: 1, awayScore: 0 },
-      ]),
+      ], 3),
     ).toBe(3)
   })
 })
@@ -51,7 +66,9 @@ describe('slotModes', () => {
       { id: 'hp', name: 'Hardpoint', active: true, seriesSlot: 1 },
       { id: 'old', name: 'Control', active: false, seriesSlot: 2 },
     ]
-    expect(slotModes(modes).map((m) => m?.id ?? null)).toEqual(['hp', null, 'snd'])
+    // Without the match's own order: CDL order for a best-of-5, the old order for a best-of-3.
+    expect(slotModes(modes).map((m) => m?.id ?? null)).toEqual(['hp', 'snd', null, 'hp', 'snd'])
+    expect(slotModes(modes, 3).map((m) => m?.id ?? null)).toEqual(['hp', null, 'snd'])
   })
   it("follows a match's own order (a best-of-7 final: HP, S&D, Hijack, HP, S&D, Hijack, S&D)", () => {
     const modes = [
@@ -65,9 +82,16 @@ describe('slotModes', () => {
 })
 
 describe('validateReport', () => {
-  it('accepts a complete 2-0 or 2-1, with or without screenshots', () => {
-    expect(validateReport([filledMap(250, 200, 1), filledMap(6, 3, 2)])).toEqual([])
-    expect(validateReport([filledMap(250, 200, 1, false), filledMap(3, 4, 2, false), filledMap(6, 2, 3, false)])).toEqual([])
+  it('accepts a complete 3-0 or 3-2 best-of-5, with or without screenshots', () => {
+    expect(validateReport([filledMap(250, 200, 1), filledMap(6, 3, 2), filledMap(3, 1, 3)])).toEqual([])
+    expect(
+      validateReport([filledMap(250, 200, 1, false), filledMap(3, 6, 2, false), filledMap(3, 2, 3, false), filledMap(200, 250, 4, false), filledMap(6, 2, 5, false)]),
+    ).toEqual([])
+  })
+
+  it('accepts a complete 2-0 or 2-1 best-of-3', () => {
+    expect(validateReport([filledMap(250, 200, 1), filledMap(6, 3, 2)], undefined, 3)).toEqual([])
+    expect(validateReport([filledMap(250, 200, 1, false), filledMap(3, 4, 2, false), filledMap(6, 2, 3, false)], undefined, 3)).toEqual([])
   })
 
   it('flags unfinished series, ties, missing picks and maps after the decider', () => {
@@ -76,28 +100,29 @@ describe('validateReport', () => {
     const issues = validateReport([filledMap(250, 200, 1), tie, blank])
     expect(issues.map((i) => i.message)).toEqual(
       expect.arrayContaining([
-        'The series isn’t finished: one team needs 2 map wins.',
+        'The series isn’t finished: one team needs 3 map wins.',
         'A map can’t end in a tie.',
         'Choose a mode.',
         'Choose a map.',
       ]),
     )
 
-    const extra = validateReport([filledMap(1, 0, 1), filledMap(1, 0, 2), filledMap(1, 0, 3)])
-    expect(extra).toContainEqual({ map: 2, message: 'This map was played after the series was decided. Remove it.' })
-    expect(validateReport([filledMap(1, 0, 1)]).map((i) => i.message)).toContain('A series is 2 to 3 maps.')
+    const extra = validateReport([filledMap(1, 0, 1), filledMap(1, 0, 2), filledMap(1, 0, 3), filledMap(1, 0, 4)])
+    expect(extra).toContainEqual({ map: 3, message: 'This map was played after the series was decided. Remove it.' })
+    expect(validateReport([filledMap(1, 0, 1)]).map((i) => i.message)).toContain('A series is 3 to 5 maps.')
   })
 
   it('requires each map number’s fixed mode', () => {
-    const fixed = [{ id: 'hp', name: 'Hardpoint' }, null, null]
-    expect(validateReport([filledMap(250, 200, 1), filledMap(6, 3, 2)], fixed)).toContainEqual({ map: 0, message: 'Map 1 is always Hardpoint.' })
-    expect(validateReport([{ ...filledMap(250, 200, 1), modeId: 'hp' }, filledMap(6, 3, 2)], fixed)).toEqual([])
+    const fixed = [{ id: 'hp', name: 'Hardpoint' }, null, null, null, null]
+    const rest = [filledMap(6, 3, 2), filledMap(3, 1, 3)]
+    expect(validateReport([filledMap(250, 200, 1), ...rest], fixed)).toContainEqual({ map: 0, message: 'Map 1 is always Hardpoint.' })
+    expect(validateReport([{ ...filledMap(250, 200, 1), modeId: 'hp' }, ...rest], fixed)).toEqual([])
   })
 
   it('caps screenshots per map', () => {
     const m = filledMap(250, 200, 1)
     m.screenshots = Array.from({ length: 7 }, (_, i) => screenshotPath('M', 'H', 1, i))
-    expect(validateReport([m, filledMap(1, 0, 2)]).map((i) => i.message)).toContain('At most 6 screenshots.')
+    expect(validateReport([m, filledMap(1, 0, 2), filledMap(1, 0, 3)]).map((i) => i.message)).toContain('At most 6 screenshots.')
   })
 })
 
@@ -105,9 +130,10 @@ describe('seriesWinner', () => {
   const home = { name: 'Alpha' }
   const away = { name: 'Bravo' }
   it('names the winner with their score first once decided', () => {
-    expect(seriesWinner([filledMap(1, 0, 1), filledMap(0, 1, 2), filledMap(0, 1, 3)], home, away)).toBe('Bravo 2–1')
-    expect(seriesWinner([filledMap(1, 0, 1), filledMap(1, 0, 2)], home, away)).toBe('Alpha 2–0')
-    expect(seriesWinner([filledMap(1, 0, 1), filledMap(0, 1, 2)], home, away)).toBeNull()
+    expect(seriesWinner([filledMap(1, 0, 1), filledMap(0, 1, 2), filledMap(0, 1, 3), filledMap(0, 1, 4)], home, away)).toBe('Bravo 3–1')
+    expect(seriesWinner([filledMap(1, 0, 1), filledMap(1, 0, 2), filledMap(1, 0, 3)], home, away)).toBe('Alpha 3–0')
+    expect(seriesWinner([filledMap(1, 0, 1), filledMap(1, 0, 2)], home, away)).toBeNull()
+    expect(seriesWinner([filledMap(1, 0, 1), filledMap(1, 0, 2)], home, away, 3)).toBe('Alpha 2–0')
   })
 })
 
@@ -146,10 +172,12 @@ describe('input helpers', () => {
 })
 
 describe('forfeitScore', () => {
-  it('gives the winner a 2–0 (best of 3) and the forfeiting team 0', async () => {
+  it('gives the winner a 3–0 (best of 5, the default) and the forfeiting team 0', async () => {
     const { forfeitScore } = await import('../reporting')
     const m = { forfeitTeamId: 'b', doubleForfeit: false }
-    expect(forfeitScore(m, 'a')).toBe(2)
+    expect(forfeitScore(m, 'a')).toBe(3)
+    expect(forfeitScore({ ...m, bestOf: 3 }, 'a')).toBe(2)
+    expect(forfeitScore({ ...m, bestOf: 7 }, 'a')).toBe(4)
     expect(forfeitScore(m, 'b')).toBe(0)
   })
   it('gives both teams 0 in a double forfeit', async () => {
@@ -162,10 +190,10 @@ describe('forfeitScore', () => {
 
 describe('seriesScore', () => {
   const base = { home: { id: 'h' }, away: { id: 'a' }, homeSeries: null, awaySeries: null, forfeitTeamId: null, doubleForfeit: false }
-  it('shows a forfeit as 2–0 for the team that did not forfeit', async () => {
+  it('shows a forfeit as 3–0 for the team that did not forfeit', async () => {
     const { seriesScore } = await import('../reporting')
     const m = { ...base, status: 'forfeit', forfeitTeamId: 'h' }
-    expect([seriesScore(m, 'home'), seriesScore(m, 'away')]).toEqual([0, 2])
+    expect([seriesScore(m, 'home'), seriesScore(m, 'away')]).toEqual([0, 3])
   })
   it('shows a double forfeit as 0–0 and a played series as stored', async () => {
     const { seriesScore } = await import('../reporting')

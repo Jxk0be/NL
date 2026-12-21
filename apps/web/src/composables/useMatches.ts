@@ -36,7 +36,7 @@ export interface MatchCardData {
   awaySeries: number | null
   winnerTeamId: string | null
   forfeitTeamId: string | null
-  /** Both teams forfeited (no time agreed by the deadline): a 0-2 loss each. */
+  /** Both teams forfeited (no time agreed by the deadline): a 0–3 loss each in a best-of-5. */
   doubleForfeit: boolean
   /** False: kept as history but left out of standings and stats (e.g. the opponent left the league). */
   counted: boolean
@@ -112,7 +112,7 @@ export function toMatchCard(m: MatchRow): MatchCardData {
     broadcastBy: m.broadcast_by,
     vodUrl: m.vod_url,
     confirmedAt: m.confirmed_at,
-    bestOf: m.best_of ?? 3,
+    bestOf: m.best_of ?? 5,
     bracketSlot: m.bracket_slot ?? null,
   }
 }

@@ -44,10 +44,10 @@ export const reportAutocomplete: Handler = {
 }
 
 type Named = { id: string; name: string }
-/** Map numbers 1..bestOf (3, or 5 for a playoff semifinal; a Discord modal holds at most 5 inputs, so a best-of-7 is reported on the site). */
+/** Map numbers 1..bestOf (5; a Discord modal holds at most 5 inputs, so the best-of-7 final is reported on the site). */
 const mapNumbers = (bestOf: number) => Array.from({ length: Math.min(bestOf, 5) }, (_, i) => i + 1)
 
-/** matches.best_of for a match (3; 5 for a playoff semifinal, 7 for the final). */
+/** matches.best_of for a match (5; 7 for the playoff final, 3 for older matches). */
 async function loadBestOf(db: ReturnType<typeof adminClient>, matchId: string): Promise<number> {
   const { data } = await db.from('matches').select('best_of').eq('id', matchId).maybeSingle()
   return data?.best_of ?? SERIES_MAX_MAPS
@@ -59,7 +59,7 @@ async function loadSlots(db: ReturnType<typeof adminClient>, matchId: string): P
     db.from('game_modes').select('id, name, series_slot').eq('active', true).not('series_slot', 'is', null),
     db.rpc('match_mode_slots', { p_match_id: matchId }),
   ])
-  const slots: (number | null)[] = order ?? Array.from({ length: SERIES_MAX_MAPS }, (_, i) => i + 1)
+  const slots: (number | null)[] = order ?? [1, 3, 2, 1, 3]
   return slots.map((n) => (n === null ? null : ((data ?? []).find((m) => m.series_slot === n) ?? null)))
 }
 

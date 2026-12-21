@@ -18,7 +18,7 @@ export const homeContent = {
     /** Season shape: weeks drive the bar's proportions. */
     season: [
       { name: 'Preseason', weeks: 2, note: '2 weeks of cast warm-up matches' },
-      { name: 'Regular season', weeks: 8, note: '8 weeks, two best-of-3 series a week' },
+      { name: 'Regular season', weeks: 8, note: '8 weeks, two best-of-5 series a week' },
       { name: 'Playoffs', weeks: 1, note: 'Top 8, one night, single elimination' },
     ],
     extras: [

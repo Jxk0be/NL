@@ -235,9 +235,9 @@ async function postResult(ctx: Ctx, matchId: string) {
   const m = await loadMatch(ctx.db, matchId)
   if (!m || (m.status !== 'confirmed' && m.status !== 'forfeit')) return // changed since; nothing to post
   // Named only in a season with 2+ divisions. A failed read just leaves it out.
-  const { data: placed } = await ctx.db.from('matches').select('division:divisions(name), season:seasons(divisions(id))').eq('id', matchId).maybeSingle()
+  const { data: placed } = await ctx.db.from('matches').select('best_of, division:divisions(name), season:seasons(divisions(id))').eq('id', matchId).maybeSingle()
   // deno-lint-ignore no-explicit-any
-  const { division, season } = (placed ?? {}) as any
+  const { division, season, best_of } = (placed ?? {}) as any
   const { data: maps } = await ctx.db
     .from('match_maps')
     .select('id, map_number, home_score, away_score, mode:game_modes(name), map:maps(name)')
@@ -260,7 +260,7 @@ async function postResult(ctx: Ctx, matchId: string) {
     })),
   )
   const payload = resultMessage(
-    { ...m, status: m.status, division: season?.divisions?.length > 1 ? division?.name : null },
+    { ...m, status: m.status, bestOf: best_of ?? null, division: season?.divisions?.length > 1 ? division?.name : null },
     rows.map((x) => ({ number: x.map_number, mode: x.mode?.name ?? 'Mode', map: x.map?.name ?? 'Map', homeScore: x.home_score, awayScore: x.away_score })),
     top,
     ctx.siteUrl,

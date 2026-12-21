@@ -5,6 +5,7 @@
 import type { MessagePayload } from './discord.ts'
 import { halEmbed, HAL_LOSS, HAL_WIN } from './embeds.ts'
 import { addDays, zonedDate } from './time.ts'
+import { SERIES_MAX_MAPS, winsNeeded } from './report_parse.ts'
 
 export interface MsgTeam {
   id: string
@@ -159,6 +160,8 @@ export function resultMessage(
     winnerTeamId: string | null
     forfeitTeamId: string | null
     doubleForfeit?: boolean
+    /** matches.best_of (a double forfeit is a 0–wins_needed loss); 5 when missing. */
+    bestOf?: number | null
     /** Only set when the season has 2+ divisions. */
     division?: string | null
   },
@@ -180,7 +183,7 @@ export function resultMessage(
         halEmbed({
           title,
           url: matchUrl(siteUrl, m.id),
-          description: `**Double forfeit:** ${m.home.name} and ${m.away.name} didn't agree on a time by the deadline, so both take a 0–2 loss.
+          description: `**Double forfeit:** ${m.home.name} and ${m.away.name} didn't agree on a time by the deadline, so both take a 0–${winsNeeded(m.bestOf ?? SERIES_MAX_MAPS)} loss.
 [Match page](${matchUrl(siteUrl, m.id)})`,
         }),
       ],

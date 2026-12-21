@@ -80,6 +80,8 @@ begin
   values (v_season, 2, v_a, v_b, now() - interval '1 hour', now() - interval '1 hour') returning id into v_m2;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 3, v_a, v_b, now() + interval '2 days', now() + interval '2 days') returning id into v_m3;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m1, v_m2, v_m3);
   foreach x in array array[v_m1, v_m2] loop
     foreach t in array array[v_a, v_b] loop
       insert into storage.objects (bucket_id, name, owner_id)

@@ -46,7 +46,7 @@ interface TeamRow extends MuTeam {
 const TEAM_COLS =
   'id, name, tag, discord_channel_id, forfeit_count, captain:profiles!teams_captain_id_fkey(discord_id), co:profiles!teams_co_captain_id_fkey(discord_id)'
 const MATCH_COLS =
-  `id, week, stage, status, play_by, scheduled_at, time_tbd, forfeit_team_id, double_forfeit, discord_match_channel_id, ` +
+  `id, week, stage, status, best_of, play_by, scheduled_at, time_tbd, forfeit_team_id, double_forfeit, discord_match_channel_id, ` +
   `home:teams!matches_home_team_id_fkey(${TEAM_COLS}), away:teams!matches_away_team_id_fkey(${TEAM_COLS})`
 
 // deno-lint-ignore no-explicit-any
@@ -79,6 +79,7 @@ function toMatch(m: any): MatchRow {
     week: m.week,
     stage: m.stage,
     status: m.status,
+    bestOf: m.best_of ?? null,
     playBy: m.play_by,
     scheduledAt: m.scheduled_at,
     timeTbd: m.time_tbd,

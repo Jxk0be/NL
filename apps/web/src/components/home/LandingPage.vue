@@ -75,7 +75,7 @@ const latest = computed(() =>
 
 const seasonParts = computed(() => {
   const regular = season.value?.regular_weeks ?? 8
-  return c.season.map((p) => (p.name === 'Regular season' ? { ...p, weeks: regular, note: `${regular} weeks, two best-of-3 series a week` } : p))
+  return c.season.map((p) => (p.name === 'Regular season' ? { ...p, weeks: regular, note: `${regular} weeks, two best-of-5 series a week` } : p))
 })
 const totalWeeks = computed(() => seasonParts.value.reduce((n, p) => n + p.weeks, 0))
 </script>

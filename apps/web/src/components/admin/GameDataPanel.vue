@@ -9,7 +9,7 @@ import { useGameData } from '@/composables/useGameData'
 import { useToast } from '@/composables/useToast'
 import { mapArt } from '@/lib/mapArt'
 import { ACCEPTED_IMAGE_TYPES } from '@/lib/image'
-import { SERIES_MAX_MAPS } from '@/lib/reporting'
+import { slotMapsLabel } from '@/lib/reporting'
 
 /**
  * Mode-first editing: add a mode, select it, then add the maps played in that mode. A map name
@@ -37,8 +37,11 @@ watch(
 const newMode = ref('')
 const newMap = ref('')
 
-/** Fixed series map numbers: map 1 is always one mode, and so on. One mode per map number. */
-const slotOptions = Array.from({ length: SERIES_MAX_MAPS }, (_, i) => i + 1)
+/**
+ * Mode slots (game_modes.series_slot), one mode each. A best-of-5 plays them in CDL order
+ * 1, 3, 2, 1, 3: slot 1 = maps 1 and 4 (Hardpoint), slot 3 = maps 2 and 5 (S&D), slot 2 = map 3.
+ */
+const slotOptions = [1, 3, 2]
 async function setSlot(modeId: string, raw: string) {
   const slot = raw ? Number(raw) : null
   const holder = slot ? g.modes.value.find((m) => m.seriesSlot === slot && m.id !== modeId) : null
@@ -47,7 +50,7 @@ async function setSlot(modeId: string, raw: string) {
     if (!r.ok) return void toast.error(r.message)
   }
   const mode = g.modes.value.find((m) => m.id === modeId)
-  await act(g.updateMode(modeId, { series_slot: slot }), slot ? `${mode?.name ?? 'Mode'} is now map ${slot} of every series.` : 'Series map cleared.')
+  await act(g.updateMode(modeId, { series_slot: slot }), slot ? `${mode?.name ?? 'Mode'} is now ${slotMapsLabel(slot).toLowerCase()} of every best-of-5.` : 'Series map cleared.')
 }
 
 async function act(p: Promise<{ ok: boolean; message?: string }>, success?: string) {
@@ -132,7 +135,7 @@ const ready = useReady(() => g.loading.value)
               @click="selectedId = m.id"
             >
               <span class="min-w-0 flex-1 truncate" :class="m.active ? '' : 'text-muted line-through'">{{ m.name }}</span>
-              <span v-if="m.seriesSlot" class="tnum shrink-0 text-xs text-muted">Map {{ m.seriesSlot }}</span>
+              <span v-if="m.seriesSlot" class="tnum shrink-0 text-xs text-muted">{{ slotMapsLabel(m.seriesSlot) }}</span>
               <span class="tnum text-xs text-muted" :aria-label="`${g.mapsInMode(m.id).length} maps`">{{ g.mapsInMode(m.id).length }}</span>
             </button>
             <span class="flex flex-col">
@@ -177,7 +180,7 @@ const ready = useReady(() => g.loading.value)
                 @change="setSlot(selected.id, ($event.target as HTMLSelectElement).value)"
               >
                 <option value="">Any map</option>
-                <option v-for="n in slotOptions" :key="n" :value="n">Map {{ n }}</option>
+                <option v-for="n in slotOptions" :key="n" :value="n">{{ slotMapsLabel(n) }}</option>
               </select>
             </label>
             <UiButton

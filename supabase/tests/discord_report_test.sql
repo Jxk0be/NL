@@ -30,6 +30,8 @@ begin
   values (v_season, 2, v_a, v_b, now() + interval '1 hour', now() + interval '1 hour') returning id into v_future;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at, status)
   values (v_season, 3, v_a, v_b, now() - interval '2 hours', now() - interval '2 hours', 'confirmed') returning id into v_done;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m, v_future, v_done);
 
   -- Only started, unsettled matches can be reported.
   if (select array_agg(match_id) from public.reportable_matches_for(u[1])) <> array[v_m] then

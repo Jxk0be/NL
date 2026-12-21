@@ -182,11 +182,13 @@ export interface VetoTemplate {
   seconds: number
   steps: OrderStep[]
 }
-/** The series formats; `order` is the series_slot of each map (public.veto_mode_order). */
+/**
+ * The series formats in use; `order` is the series_slot of each map (public.veto_mode_order).
+ * Every match is best-of-5 except the playoff final (owner, Dec 21, 2026). The best-of-3
+ * templates (bo3_regular, bo3_quarterfinal) still exist in the database but no match uses them.
+ */
 export const VETO_FORMATS = [
-  { key: 'bo3_regular', label: 'Best of 3', hint: 'Preseason and regular season', order: [1, 2, 3] },
-  { key: 'bo3_quarterfinal', label: 'Quarterfinals', hint: 'Best of 3', order: [1, 3, 2] },
-  { key: 'bo5', label: 'Semifinals', hint: 'Best of 5', order: [1, 3, 2, 1, 3] },
+  { key: 'bo5', label: 'Best of 5', hint: 'Every match but the final', order: [1, 3, 2, 1, 3] },
   { key: 'bo7', label: 'Final', hint: 'Best of 7', order: [1, 3, 2, 1, 3, 2, 3] },
 ] as const
 

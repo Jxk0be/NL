@@ -70,7 +70,7 @@ watch(open, async (v) => {
   const [maps, f, order, veto] = await Promise.all([loadResultMaps(props.match.id), loadMatchOutcome(props.match.id), loadModeOrder(props.match.id), loadVeto(props.match.id), game.load()])
   modeOrder.value = order
   facts.value = f
-  bestOf.value = f?.bestOf ?? 3
+  bestOf.value = f?.bestOf ?? 5
   rows.value = maps
   lineup.value = veto?.lineup ?? []
   while (rows.value.length < winsNeeded(bestOf.value)) rows.value.push(nextRow())

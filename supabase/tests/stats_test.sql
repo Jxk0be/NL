@@ -52,11 +52,11 @@ begin
   union all
   select v_m1, 1, v_b, discord_id, id, 20, 30 from public.profiles where id = u[2];
 
-  -- Standings: A 1-0 (+1), C 1-1 (+1: 2-0 forfeit win, 1-2 loss), B 1-1 (0), D 0-1 (-2).
-  -- A and C tie on map diff; A is ahead on series wins.
+  -- Standings: A 1-0 (+1), C 1-1 (+2: 3-0 forfeit win in a best-of-5, 1-2 loss), B 1-1 (0), D 0-1 (-3).
+  -- A is ahead of C on series win %.
   select string_agg(tag || ':' || wins || '-' || losses || ':' || map_diff, ' ' order by rank) into v_order
     from public.division_standings(v_season) where team_id in (v_a, v_b, v_c, v_d);
-  if v_order <> 'AA:1-0:1 CC:1-1:1 BB:1-1:0 DD:0-1:-2' then
+  if v_order <> 'AA:1-0:1 CC:1-1:2 BB:1-1:0 DD:0-1:-3' then
     raise exception 'FAIL: standings order %', v_order;
   end if;
   if (select last5 from public.division_standings(v_season) where team_id = v_c) <> array['L', 'W'] then

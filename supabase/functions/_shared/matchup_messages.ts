@@ -9,6 +9,7 @@ import type { MessagePayload } from './discord.ts'
 import { halEmbed, HAL_LOSS, HAL_WIN } from './embeds.ts'
 import { discordTime, weekLabel } from './match_messages.ts'
 import { addDays, dayLabel, LEAGUE_TZ, mondayOf, zonedDate, zonedToUtc } from './time.ts'
+import { SERIES_MAX_MAPS, winsNeeded } from './report_parse.ts'
 
 export interface MuTeam {
   id: string
@@ -24,7 +25,12 @@ export interface MuMatch {
   playBy: string
   home: MuTeam
   away: MuTeam
+  /** matches.best_of: forfeit scores are wins_needed(best_of)–0 (3–0 in a best-of-5, the default). */
+  bestOf?: number | null
 }
+
+/** "3–0" for a forfeit in this match. */
+const forfeitScore = (m: { bestOf?: number | null }) => `${winsNeeded(m.bestOf ?? SERIES_MAX_MAPS)}–0`
 
 export type ProposalStatus = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired'
 
@@ -326,8 +332,8 @@ export function unplayedTeamNotice(m: MuMatch, outcome: UnplayedOutcome, forTeam
     outcome.kind === 'double'
       ? 'Neither team proposed a time in time (or both did and none was agreed), so **both teams forfeit**.'
       : outcome.kind === 'seed'
-        ? `Neither team proposed a time in time (or both did and none was agreed), so the higher seed, **${outcome.winner.name}**, advances 2–0.`
-        : `**${outcome.loser.name}** never proposed a time, so they forfeit and **${outcome.winner.name}** wins 2–0.`
+        ? `Neither team proposed a time in time (or both did and none was agreed), so the higher seed, **${outcome.winner.name}**, advances ${forfeitScore(m)}.`
+        : `**${outcome.loser.name}** never proposed a time, so they forfeit and **${outcome.winner.name}** wins ${forfeitScore(m)}.`
   const lines = [`No time was agreed for **${m.home.name}** vs **${m.away.name}** (${roundLabel(m)}) by the deadline. ${why}`]
   if (lost) {
     lines.push(
@@ -433,8 +439,8 @@ export function staffActionNotice(
     color = forTeam === null ? undefined : lost ? HAL_LOSS : HAL_WIN
     lines.push(
       loser && winner
-        ? `${vs}: staff recorded a forfeit by **${loser.name}**. **${winner.name}** wins 2–0.`
-        : `${vs}: staff recorded a **double forfeit**. Both teams lose 0–2.`,
+        ? `${vs}: staff recorded a forfeit by **${loser.name}**. **${winner.name}** wins ${forfeitScore(m)}.`
+        : `${vs}: staff recorded a **double forfeit**. Both teams lose 0–${winsNeeded(m.bestOf ?? SERIES_MAX_MAPS)}.`,
       decision,
     )
     if (a.overturned) lines.push('This replaces the earlier result.')

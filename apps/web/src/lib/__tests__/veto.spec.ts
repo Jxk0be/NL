@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lineupText, modeBoard, modeShort, playedText, sideSummary, templateProblem, toVeto, turnTeamId, turnText, VETO_FORMATS, type OrderStep } from '../veto'
+import { lineupText, modeBoard, modeShort, playedText, sideSummary, templateProblem, toVeto, turnTeamId, turnText, type OrderStep } from '../veto'
 
 const turn = (team: string, action: string, mode: string, map: number | null = null) => ({ team, action, mode_id: mode, mode: mode === 'sd' ? 'Search & Destroy' : 'Hardpoint', map })
 const row = {
@@ -39,7 +39,7 @@ describe('veto state', () => {
 
 describe('templateProblem', () => {
   const modes = new Map([[1, { name: 'Hardpoint', pool: 6 }], [2, { name: 'Hijack', pool: 3 }], [3, { name: 'S&D', pool: 6 }]])
-  const order = VETO_FORMATS[0].order
+  const order = [1, 2, 3]
   const good: OrderStep[] = [1, 2, 3].flatMap((map) => [{ team: 'A', action: 'pick', map }, { team: 'B', action: 'side', map }] as OrderStep[])
   it('accepts a full order', () => expect(templateProblem(order, good, modes)).toBeNull())
   it('finds what is wrong', () => {

@@ -74,7 +74,7 @@ begin
     raise exception 'FAIL: quarterfinal pairings';
   end if;
   if exists (select 1 from public.matches where season_id = v_season and bracket_slot like 'QF%'
-              and (best_of <> 3 or time_tbd or play_by is distinct from public.playoff_time_limit((v_dl ->> 'start')::timestamptz, (v_dl ->> 'start_by')::timestamptz, 'America/New_York') or scheduled_at <> (v_dl ->> 'start')::timestamptz
+              and (best_of <> 5 or time_tbd or play_by is distinct from public.playoff_time_limit((v_dl ->> 'start')::timestamptz, (v_dl ->> 'start_by')::timestamptz, 'America/New_York') or scheduled_at <> (v_dl ->> 'start')::timestamptz
                    or playoff_round <> 1 or stage <> 'playoff')) then
     raise exception 'FAIL: quarterfinal time / best-of';
   end if;
@@ -139,8 +139,8 @@ begin
   v_checks := v_checks + 4;
   perform set_config('hal.internal', '', true);
 
-  -- Mode orders: quarterfinals HP, S&D, Hijack; semifinals and final follow the CDL order.
-  if (select public.match_mode_slots(id) from public.matches where season_id = v_season and bracket_slot = 'QF1') <> '{1,3,2}'
+  -- Mode orders: every round follows the CDL order (quarterfinals and semifinals best of 5, the final best of 7).
+  if (select public.match_mode_slots(id) from public.matches where season_id = v_season and bracket_slot = 'QF1') <> '{1,3,2,1,3}'
      or (select public.match_mode_slots(id) from public.matches where season_id = v_season and bracket_slot = 'SF1' and status <> 'cancelled') <> '{1,3,2,1,3}'
      or public.match_mode_slots(x.id) <> '{1,3,2,1,3,2,3}' then
     raise exception 'FAIL: playoff mode orders';

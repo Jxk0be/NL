@@ -96,14 +96,14 @@ export const pastDeadline = (r: DeskRow, now: number = Date.now()) =>
   r.timeTbd && !isSettled(r) && Boolean(r.playBy) && new Date(r.playBy!).getTime() <= now
 
 /** What rule 6.6 says happens with no agreed time ("Away forfeits" etc.). Staff apply it by hand, if at all. */
-export function outcomeLabel(r: Pick<DeskRow, 'outcome' | 'home' | 'away'>): string | null {
+export function outcomeLabel(r: Pick<DeskRow, 'outcome' | 'home' | 'away'> & { bestOf?: number | null }): string | null {
   switch (r.outcome) {
     case 'away_forfeits':
       return `${r.away.name} forfeits (never proposed a time in time)`
     case 'home_forfeits':
       return `${r.home.name} forfeits (never proposed a time in time)`
     case 'double':
-      return 'Double forfeit: both teams lose 0–2'
+      return `Double forfeit: both teams lose 0–${winsNeeded(r.bestOf ?? 5)}`
     case 'seed':
       return `Higher seed advances: ${r.home.name}`
     default:
@@ -138,8 +138,8 @@ export function doubleForfeitBlock(r: Pick<DeskRow, 'stage'>): string | null {
 /** Plain-language lines for the forfeit drawer. */
 export function forfeitConsequences(r: DeskRow, side: ForfeitSide): string[] {
   const lines: string[] = []
-  // A forfeit is a clean sweep: 2–0 in a best-of-3, 3–0 in the best-of-5 final.
-  const wins = winsNeeded(r.bestOf ?? 3)
+  // A forfeit is a clean sweep: 3–0 in a best-of-5, 4–0 in the best-of-7 final.
+  const wins = winsNeeded(r.bestOf ?? 5)
   const score = `0–${wins}`
   if (side === 'both') {
     lines.push(`Both teams lose ${score}. Nobody gets the win.`)

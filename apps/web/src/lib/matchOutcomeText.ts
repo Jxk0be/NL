@@ -1,7 +1,7 @@
 /**
  * Plain-English result lines for staff lists and the score editor (pure; tested in
  * __tests__/matchOutcomeText.spec.ts). A forfeit counts as the winner taking every map it needed
- * (2–0 in a best-of-3, 3–0 in a best-of-5); a double forfeit is a loss for both.
+ * (3–0 in a best-of-5, 4–0 in a best-of-7); a double forfeit is a loss for both.
  */
 export type MatchStatus = 'scheduled' | 'checkin_open' | 'live' | 'awaiting_reports' | 'disputed' | 'confirmed' | 'forfeit' | 'cancelled'
 

@@ -2,14 +2,14 @@
  * Parses /report modal lines like "Hardpoint | Vista | 250-187" (home score first). When a map
  * number has a fixed mode (game_modes.series_slot), "Vista | 250-187" is enough. Pure and tested
  * in report_parse_test.ts. Mirrors the site's series rules (src/lib/reporting.ts) and
- * submit_report(): best-of-3 (2 to 3 maps, first to 2) or, for matches.best_of = 5 (the playoff
- * final), best-of-5 (3 to 5 maps, first to 3); nothing after the decider, no ties, map legal
- * in mode, each map number's fixed mode (maps 4 and 5 have none).
+ * submit_report(): a best-of-5 (3 to 5 maps, first to 3; every match but the playoff final) or
+ * whatever matches.best_of says (3 for older matches); nothing after the decider, no ties, map
+ * legal in mode, each map number's fixed mode (public.match_mode_slots: CDL order).
  */
 
 /** Map wins needed (public.series_wins_needed()) and the most maps (public.series_max_maps()). */
-export const SERIES_WINS = 2
-export const SERIES_MAX_MAPS = 3
+export const SERIES_WINS = 3
+export const SERIES_MAX_MAPS = 5
 
 /** Map wins needed for a best-of-N series (public.wins_needed()). */
 export const winsNeeded = (bestOf: number) => Math.floor(bestOf / 2) + 1

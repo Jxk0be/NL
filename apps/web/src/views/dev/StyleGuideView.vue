@@ -229,7 +229,7 @@ function sgMatch(id: string, over: Partial<MatchCardData>): MatchCardData {
     scheduledAt: sgSoon, defaultAt: sgSoon, timeTbd: false, playBy: null,
     home: { ...sgTeams[0] }, away: { ...sgTeams[1] }, homeSeries: null, awaySeries: null, winnerTeamId: null,
     forfeitTeamId: null, doubleForfeit: false, counted: true, broadcastLive: false, broadcastUrl: null, broadcastBy: null, vodUrl: null, confirmedAt: null,
-    bestOf: 3, bracketSlot: null,
+    bestOf: 5, bracketSlot: null,
     ...over,
   }
 }
@@ -385,7 +385,7 @@ const sgBan: TeamBan = {
           <div class="chamfer relative flex flex-col gap-4 border border-line bg-surface p-6">
             <div>
               <p class="eyebrow text-faint">Body · Manrope</p>
-              <p class="mt-2">Teams of four starters play two best-of-three series a week.</p>
+              <p class="mt-2">Teams of four starters play two best-of-five series a week.</p>
               <p class="mt-1 text-sm text-muted">Muted supporting text for details.</p>
             </div>
             <div>

@@ -11,6 +11,9 @@ declare
   v_n int;
   v_checks int := 0;
 begin
+  -- The live season may already have its own (ranged) divisions; park it as draft
+  -- (rolled back) so this test works in a season of its own.
+  update public.seasons set status = 'draft' where status in ('signups', 'regular', 'playoffs');
   select id into v_season from public.seasons where status in ('signups', 'regular', 'playoffs');
   if v_season is null then
     insert into public.seasons (name, status) values ('FD Test ' || gen_random_uuid(), 'signups') returning id into v_season;

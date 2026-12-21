@@ -89,7 +89,7 @@ export function useSchedulingDesk(seasonId: MaybeRefOrGetter<string | null | und
     ])
     error.value = err ? dbErrorMessage(err) : null
     const bestOf = new Map((bo ?? []).map((m) => [m.id, m.best_of]))
-    rows.value = (data ?? []).map((r) => ({ ...toRow(r), bestOf: bestOf.get(r.match_id) ?? 3 }))
+    rows.value = (data ?? []).map((r) => ({ ...toRow(r), bestOf: bestOf.get(r.match_id) ?? 5 }))
     loading.value = false
   }
 

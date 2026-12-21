@@ -6,6 +6,7 @@ Effective: December 20, 2026
 
 Recent changes:
 
+- **Dec 21, 2026** Every match is best-of-5 (first to 3 map wins) in CDL mode order, playoff quarterfinals included; the final stays best-of-7 (5.3, 5.8, 8.2).
 - **Dec 21, 2026** Reschedule requests can be made and accepted up to 8 hours before the scheduled time (was 24 hours) (6.4, 6.5).
 - **Dec 20, 2026** Rulebook adopted for Rift League: Gold to Iridescent in two divisions, Open (Gold to Diamond) and Upper (Crimson and Iridescent); a fixed schedule with match times moved only by both teams agreeing with `/reschedule`; the ISO Nightshade is allowed (2.8, 2.9, 5.1, 5.2, 5.8, 5.9, 6.1–6.7, 8.4).
 
@@ -96,7 +97,7 @@ Recent changes:
 
 **5.2** A season has a 2-week preseason, an 8-week regular season with 2 matches per week, and a single-elimination playoff for the top 8 teams of each division, played in one night (5.8), followed by the offseason. Teams play only teams in their own division.
 
-**5.3** Every regular-season match and playoff quarterfinal is a best-of-3 series: the first team to win 2 maps wins. Playoff semifinals are best-of-5 (first to 3 map wins) and the playoff final is best-of-7 (first to 4 map wins). The modes are played in a fixed order (8.2). The higher seed picks the first map, and picks alternate after that.
+**5.3** Every preseason, regular-season, playoff quarterfinal and playoff semifinal match is a best-of-5 series: the first team to win 3 maps wins. The playoff final is best-of-7 (first to 4 map wins). The modes are played in a fixed order (8.2). The higher seed picks the first map, and picks alternate after that.
 
 **5.4** Each division has its own standings, ranked by series win percentage: series won divided by series played. Teams can play different numbers of matches in a season, so the percentage keeps the table fair. A forfeit counts as a series played.
 
@@ -111,7 +112,7 @@ Recent changes:
 
 **5.7** Preseason matches are optional. Teams that sign up are paired for 1 or 2 matches, and the two captains agree on each time. They are played and reported like league matches (Sections 7 to 10), but they don't count toward standings, stats, leaderboards or the forfeit limit in 12.2. Each preseason match must be at least 2 hours apart from any other match, so league casters can cover it.
 
-**5.8** Each division has its own playoff bracket, and both are played on the same night. The playoffs are single elimination: lose once and your team is out. The top 8 teams in the division's final standings are seeded 1 to 8 and meet 1 v 8, 4 v 5, 2 v 7 and 3 v 6 in the quarterfinals. The winners of 1 v 8 and 4 v 5 meet in one semifinal, the winners of 2 v 7 and 3 v 6 in the other, and the two semifinal winners play the final. Quarterfinals are best-of-3, semifinals best-of-5 and the final best-of-7 (5.3, 8.2). The higher seed is the home team and picks first in every playoff match. The bracket is made automatically from the final standings as soon as every regular-season match in the division has a result (a score or a forfeit). The winner of each division's final is that division's champion; the Upper champion is the season champion. A division with fewer than 8 teams gives its top seeds a bye; one with fewer than 4 has no playoffs.
+**5.8** Each division has its own playoff bracket, and both are played on the same night. The playoffs are single elimination: lose once and your team is out. The top 8 teams in the division's final standings are seeded 1 to 8 and meet 1 v 8, 4 v 5, 2 v 7 and 3 v 6 in the quarterfinals. The winners of 1 v 8 and 4 v 5 meet in one semifinal, the winners of 2 v 7 and 3 v 6 in the other, and the two semifinal winners play the final. Quarterfinals and semifinals are best-of-5 and the final is best-of-7 (5.3, 8.2). The higher seed is the home team and picks first in every playoff match. The bracket is made automatically from the final standings as soon as every regular-season match in the division has a result (a score or a forfeit). The winner of each division's final is that division's champion; the Upper champion is the season champion. A division with fewer than 8 teams gives its top seeds a bye; one with fewer than 4 has no playoffs.
 
 **5.9** Players ranked below Crimson may play up in Upper. They are held to the same standard as everyone else there: if a player clearly can't compete at that level, league staff may move them out of Upper (to Open, or off the team) to keep the division competitive (11.6). Being moved for this reason is not a penalty.
 
@@ -154,7 +155,7 @@ Recent changes:
 
 **8.1** RL follows the current CDL ruleset and Gentlemen's Agreement (GA) list for Modern Warfare 4, as updated during the season.
 
-**8.2** Mode order. Regular season: map 1 is Hardpoint, map 2 is Hijack and map 3 is Search and Destroy. Playoff quarterfinals (best-of-3): Hardpoint, Search and Destroy, Hijack. Playoff semifinals (best-of-5, CDL order): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy. Playoff final (best-of-7, CDL order): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy, Hijack, Search and Destroy. A map is played only while neither team has won the series.
+**8.2** Mode order (CDL order). Best-of-5 (every match but the final): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy. Playoff final (best-of-7): Hardpoint, Search and Destroy, Hijack, Hardpoint, Search and Destroy, Hijack, Search and Destroy. A map is played only while neither team has won the series.
 
 **8.3** The modes are Hardpoint, Search and Destroy and Hijack. The maps played in each mode are listed on the [Map pool](/maps) page, which league staff keep up to date.
 

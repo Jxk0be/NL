@@ -57,6 +57,8 @@ begin
   values (v_season, 3, v_a, v_b, now() - interval '2 minutes', now() - interval '2 minutes') returning id into v_m3;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 4, v_a, v_b, now() + interval '5 minutes', now() + interval '5 minutes') returning id into v_m4;
+  -- These checks are written for a best-of-3 (still supported); best_of_five_test covers the best-of-5 default.
+  update public.matches set best_of = 3 where id in (v_m, v_m2, v_m3, v_m4);
   insert into public.matches (season_id, week, stage, playoff_round, bracket_slot, best_of, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 9, 'playoff', 3, 'F', 7, v_a, v_b, now() - interval '3 minutes', now() - interval '3 minutes') returning id into v_f;
 

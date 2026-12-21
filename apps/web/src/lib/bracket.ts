@@ -19,7 +19,7 @@ export interface SlotDef {
   bestOf: 3 | 5 | 7
 }
 
-const s = (slot: string, round: BracketRound, name: string, short: string, home: string, away: string, bestOf: 3 | 5 | 7 = 3): SlotDef => ({
+const s = (slot: string, round: BracketRound, name: string, short: string, home: string, away: string, bestOf: 3 | 5 | 7 = 5): SlotDef => ({
   slot,
   round,
   name,

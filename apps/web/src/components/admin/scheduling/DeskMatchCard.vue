@@ -9,6 +9,7 @@ import LeagueTime from '@/components/match/LeagueTime.vue'
 import RecusedNotice from '@/components/admin/RecusedNotice.vue'
 import { site } from '@/config/site'
 import { weekLabel } from '@/lib/preseason'
+import { winsNeeded } from '@/lib/reporting'
 import { formatLeagueTime } from '@/lib/time'
 import { loadMatchTimeHistory, type DeskHistoryItem } from '@/composables/useSchedulingDesk'
 import {
@@ -58,7 +59,7 @@ const result = computed(() => {
   const m = props.match
   if (m.status === 'cancelled') return 'Canceled'
   if (m.status === 'forfeit') {
-    if (m.doubleForfeit) return 'Double forfeit (0–2 each)'
+    if (m.doubleForfeit) return `Double forfeit (0–${winsNeeded(m.bestOf)} each)`
     const t = teamOf(m.forfeitTeamId)
     return t ? `${t.name} forfeited` : 'Forfeit'
   }

@@ -95,6 +95,7 @@ export function useSeasonMatches(seasonId: MaybeRefOrGetter<string | null | unde
         winnerTeamId: m.winner_team_id,
         forfeitTeamId: m.status === 'forfeit' ? m.forfeit_team_id : null,
         doubleForfeit: m.double_forfeit,
+        bestOf: m.best_of,
         maps: m.maps
           .filter((x) => x.home_score !== null && x.away_score !== null)
           .map((x) => ({ number: x.map_number, homeScore: x.home_score ?? 0, awayScore: x.away_score ?? 0 })),

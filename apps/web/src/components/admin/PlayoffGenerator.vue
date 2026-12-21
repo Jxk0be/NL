@@ -126,7 +126,7 @@ const loading = computed(() => standingsLoading.value || bracketLoading.value)
   <div class="flex flex-col gap-6">
     <p class="text-sm text-muted">
       Top 8{{ divisionName ? ' of each division' : '' }}, single elimination, played in one night: 1 v 8, 4 v 5, 2 v 7 and 3 v 6, then the semifinals and the final.
-      Quarterfinals are best of 3 (Hardpoint, S&D, Hijack), semifinals best of 5 and the final best of 7 (CDL order). The better seed is home and picks the first map.
+      Quarterfinals and semifinals are best of 5 and the final best of 7, in CDL mode order. The better seed is home and picks the first map.
       {{ divisionName ? "Each division's bracket" : 'The bracket' }} is made automatically the moment its last regular-season match is settled; score each match (and enter
       its stats) on the bracket as it ends.
     </p>

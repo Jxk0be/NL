@@ -211,7 +211,7 @@ Then the restrictions:
 
 ```
 # Welcome to the Rift League 🕶️
-A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to Iridescent** players. Best-of-3 series (Hardpoint, Hijack, Search & Destroy) twice a week, and it costs nothing to play.
+A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to Iridescent** players. Best-of-5 series (Hardpoint, S&D, Hijack, Hardpoint, S&D) twice a week, and it costs nothing to play.
 
 ## Get set up (2 minutes)
 **1.** Log in on the site with Discord: https://theriftleague.netlify.app/login
@@ -279,8 +279,8 @@ Every staff action is public on the audit log: https://theriftleague.netlify.app
 ```
 # League rules: matches
 **Matches**
-• You pick the time. Every Monday the bot opens a matchup channel with your opponent; a captain proposes a time with `/schedule` and the other captain accepts. Every match is a best-of-3: Hardpoint, Hijack, then Search & Destroy if it’s 1–1 (5.3, 8.2, 6.1–6.3).
-• Standings rank by series win %. The top 8 make a single-elimination playoff played in one night (1v8, 4v5, 2v7, 3v6): quarterfinals best-of-3 (HP, S&D, Hijack), semifinals best-of-5 and the final best-of-7 in CDL order (5.4, 5.8, 8.2).
+• The league sets every match time. Need another time? Both captains agree with `/reschedule` at least 8 hours before. Every match is a best-of-5 in CDL order: Hardpoint, S&D, Hijack, Hardpoint, S&D, first to 3 maps (5.3, 8.2, 6.1–6.5).
+• Standings rank by series win %. The top 8 make a single-elimination playoff played in one night (1v8, 4v5, 2v7, 3v6): quarterfinals and semifinals best-of-5 and the final best-of-7, all in CDL order (5.4, 5.8, 8.2).
 • To play in a playoff match you must be on your team's roster on the site and have played at least 1 regular-season match for that team (5.6).
 • Deadline: the match has to start by Sunday 7:00 PM Eastern. No agreed time = forfeit: the team that never proposed one loses 2–0, or both teams forfeit if neither (or both) did. Playoffs are played in one night from the time staff publish, each round straight after the last; the two teams in a round 1 or 2 match can agree on another time, no later than 6 PM Eastern on the playoff day, with /schedule or on the match page (6.6, 6.8).
 • Check in 15 minutes before: the captain picks exactly 4 players. 15 min late = lose map 1, 30 min late = lose the series (7.2–7.3).

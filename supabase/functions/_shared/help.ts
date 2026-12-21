@@ -31,7 +31,7 @@ const ANYWHERE: Field = {
 }
 
 const CAPTAIN_COMMANDS =
-  '`/report` after the match: pick it, enter each map and its score (best-of-3: Hardpoint, Hijack, then Search & Destroy). After a map veto, just enter the scores. Screenshots are optional (one per map). Casters record player stats (9.6).\n' +
+  '`/report` after the match: pick it, enter each map and its score (best-of-5: Hardpoint, S&D, Hijack, Hardpoint, S&D). After a map veto, just enter the scores. Screenshots are optional (one per map). Casters record player stats (9.6).\n' +
   "`/reschedule` can't make your match time? Propose a new one at least 8 hours before it, in the same week; it moves only if the other captain accepts, otherwise the set time stands (6.3–6.5). In the playoffs, `/schedule` moves a round 1 or 2 match the same way, up to 6 PM ET on the playoff day (6.8).\n" +
   '`/dispute` within 24 hours of the match, with evidence. Opens a private thread with both captains and the admins (10.2–10.3).\n' +
   '`/preseason` propose a time for a preseason match (in your shared PRESEASON channel); the other captain accepts.'

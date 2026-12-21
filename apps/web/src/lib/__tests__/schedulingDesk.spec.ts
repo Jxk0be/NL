@@ -68,7 +68,7 @@ describe('outcomeLabel', () => {
   it('names the team', () => {
     expect(outcomeLabel(row({ outcome: 'away_forfeits' }))).toMatch(/^Wolves forfeits/)
     expect(outcomeLabel(row({ outcome: 'seed' }))).toBe('Higher seed advances: Saints')
-    expect(outcomeLabel(row({ outcome: 'double' }))).toMatch(/both teams lose 0–2/)
+    expect(outcomeLabel(row({ outcome: 'double' }))).toMatch(/both teams lose 0–3/)
     expect(outcomeLabel(row({ outcome: null }))).toBeNull()
   })
 })
@@ -88,13 +88,14 @@ describe('forfeits', () => {
   })
   it('explains the consequences in plain words', () => {
     expect(forfeitConsequences(row(), 'away')).toEqual([
-      'Wolves loses 0–2; Saints wins 2–0.',
+      'Wolves loses 0–3; Saints wins 3–0.',
       'Forfeits this season for Wolves: 1 → 2, which reaches the removal limit (rule 12.2).',
     ])
     expect(forfeitConsequences(row({ status: 'confirmed', timeTbd: false }), 'both')[1]).toBe('This replaces the current result.')
   })
-  it('scores a grand final (best of 5) forfeit 3–0', () => {
-    expect(forfeitConsequences(row({ stage: 'playoff', bestOf: 5 }), 'home')[0]).toBe('Saints loses 0–3; Wolves wins 3–0.')
+  it('scores a best-of-7 final forfeit 4–0 and a best-of-3 one 2–0', () => {
+    expect(forfeitConsequences(row({ stage: 'playoff', bestOf: 7 }), 'home')[0]).toBe('Saints loses 0–4; Wolves wins 4–0.')
+    expect(forfeitConsequences(row({ bestOf: 3 }), 'away')[0]).toBe('Wolves loses 0–2; Saints wins 2–0.')
   })
   it('refuses double forfeits outside the regular season', () => {
     expect(doubleForfeitBlock(row())).toBeNull()

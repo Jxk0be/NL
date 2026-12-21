@@ -5,16 +5,16 @@
  * Captains report map results only (mode, map, scores, optional screenshots). Player stats come
  * from casters; PlayerRow, kd, parseStat and parsePastedRow are kept for StatGrid (casters).
  *
- * Series are best-of-3 unless the match says otherwise (matches.best_of: the playoff final is
- * best-of-5; wins_needed(best_of) in SQL). Each map number can have a fixed mode
- * (game_modes.series_slot): map 1 Hardpoint, map 2 Hijack, map 3 S&D; playoff rounds have their own
- * order (public.match_mode_slots, passed to slotModes).
+ * Series are best-of-5 unless the match says otherwise (matches.best_of: the playoff final is
+ * best-of-7, older matches may be best-of-3; wins_needed(best_of) in SQL). Each map number has a
+ * fixed mode in CDL order: Hardpoint, S&D, Hijack, Hardpoint, S&D (public.match_mode_slots, passed
+ * to slotModes; without an order, map n is game_modes.series_slot n).
  */
 
-/** Map wins needed to take a series (best-of-3). Mirrors public.series_wins_needed(). */
-export const SERIES_WINS = 2
+/** Map wins needed to take a series (best-of-5). Mirrors public.series_wins_needed(). */
+export const SERIES_WINS = 3
 /** Most maps a series can have. Mirrors public.series_max_maps(). */
-export const SERIES_MAX_MAPS = 3
+export const SERIES_MAX_MAPS = 5
 /** Fewest maps a finished series can have. */
 export const SERIES_MIN_MAPS = SERIES_WINS
 
@@ -24,7 +24,7 @@ export function winsNeeded(bestOf: number | null | undefined = SERIES_MAX_MAPS):
 }
 
 /**
- * The series score a forfeit shows for one team: the winner gets SERIES_WINS (2–0, as in
+ * The series score a forfeit shows for one team: the winner gets the map wins needed (3–0 in a best-of-5, as in
  * match_results_v); the team that forfeited, and both teams in a double forfeit, get 0.
  */
 export function forfeitScore(
@@ -34,7 +34,7 @@ export function forfeitScore(
   return m.doubleForfeit || m.forfeitTeamId === teamId ? 0 : winsNeeded(m.bestOf)
 }
 
-/** A side's series score for display: forfeits come out as 2–0 (forfeitScore), anything else as stored (0 when empty). */
+/** A side's series score for display: forfeits come out as 3–0 (forfeitScore), anything else as stored (0 when empty). */
 export function seriesScore(
   m: {
     status: string
@@ -126,17 +126,35 @@ export function mapsNeeded(maps: Pick<ReportMap, 'homeScore' | 'awayScore'>[], b
 }
 
 /**
+ * The series_slot of each map when the match's own order (match_mode_slots) isn't loaded: CDL
+ * order for a best-of-5 or 7, the old regular-season order for a best-of-3. Mirrors the
+ * non-playoff branches of public.match_mode_slots.
+ */
+export function defaultModeOrder(bestOf = SERIES_MAX_MAPS): number[] {
+  if (bestOf >= 7) return [1, 3, 2, 1, 3, 2, 3]
+  if (bestOf === 5) return [1, 3, 2, 1, 3]
+  return [1, 2, 3]
+}
+
+/** The map numbers a mode slot is played on in a best-of-5: "Maps 1 and 4", "Map 3". */
+export function slotMapsLabel(slot: number, bestOf = SERIES_MAX_MAPS): string {
+  const maps = defaultModeOrder(bestOf).flatMap((s, i) => (s === slot ? [i + 1] : []))
+  if (!maps.length) return `Slot ${slot}`
+  return maps.length === 1 ? `Map ${maps[0]}` : `Maps ${maps.slice(0, -1).join(', ')} and ${maps.at(-1)}`
+}
+
+/**
  * The fixed mode for each map number (index 0 = map 1); null = any mode. `order` is the match's
- * public.match_mode_slots() (series_slot per map: playoff rounds have their own order, e.g.
- * HP → S&D → Hijack); without it, map n uses series_slot n (the regular season).
+ * public.match_mode_slots() (series_slot per map); without it, defaultModeOrder(bestOf).
  */
 export function slotModes<T extends { active: boolean; seriesSlot: number | null }>(
   modes: T[],
   bestOf = SERIES_MAX_MAPS,
   order?: (number | null)[] | null,
 ): (T | null)[] {
+  const fallback = defaultModeOrder(bestOf)
   return Array.from({ length: bestOf }, (_, i) => {
-    const slot = order ? (order[i] ?? null) : i + 1
+    const slot = order ? (order[i] ?? null) : (fallback[i] ?? null)
     return slot === null ? null : (modes.find((m) => m.active && m.seriesSlot === slot) ?? null)
   })
 }

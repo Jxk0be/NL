@@ -30,7 +30,7 @@ const now = ref(Date.now())
 const clock = setInterval(() => (now.value = Date.now()), 30_000)
 const opensLater = computed(() => Boolean(match.value && new Date(match.value.scheduledAt).getTime() > now.value))
 // 3, 5 (playoff semifinals) or 7 (the final).
-const bestOf = computed(() => match.value?.bestOf ?? 3)
+const bestOf = computed(() => match.value?.bestOf ?? 5)
 const settled = computed(() => ['confirmed', 'forfeit', 'cancelled'].includes(match.value?.status ?? ''))
 const mySide = computed(() => {
   if (!match.value || !myTeamId.value) return null
@@ -47,7 +47,7 @@ watch(
   },
 )
 
-// Each map number with a fixed mode (map 1 Hardpoint, map 2 Hijack, map 3 S&D) gets it filled in.
+// Each map number with a fixed mode (CDL order: Hardpoint, S&D, Hijack, Hardpoint, S&D) gets it filled in.
 // The match's own mode order (playoff rounds differ from the regular season).
 const modeOrder = ref<(number | null)[] | null>(null)
 watch(matchId, async (id) => (modeOrder.value = id ? await loadModeOrder(id) : null), { immediate: true })
