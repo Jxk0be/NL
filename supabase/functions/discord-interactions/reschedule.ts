@@ -92,7 +92,7 @@ export const rescheduleCommand: Handler = {
         return {
           embeds: [
             noticeEmbed(
-              `Request sent: **${formatLeague(proposed.toISOString(), tz)}**. The other captain can accept or decline in their team channel or on the site. Unanswered requests expire 24 hours before the default time.`,
+              `Request sent: **${formatLeague(proposed.toISOString(), tz)}**. The other captain can accept or decline in their team channel or on the site. Unanswered requests expire 8 hours before the default time.`,
               'success',
             ),
           ],

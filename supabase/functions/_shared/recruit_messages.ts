@@ -31,7 +31,8 @@ function spotsText(p: RecruitPost): string {
   return parts.length ? parts.join(', ') : `${p.open}`
 }
 
-export function recruitPostMessage(p: RecruitPost, siteUrl: string): MessagePayload {
+/** The card in #teams-recruiting. With a role id it pings the Free Agent role (only the first post pings; edits never do). */
+export function recruitPostMessage(p: RecruitPost, siteUrl: string, freeAgentRoleId: string | null = null): MessagePayload {
   const fields = [
     { name: 'Looking for', value: p.lookingFor === 'any' ? 'Starter or sub' : p.lookingFor === 'starter' ? 'Starter' : 'Sub', inline: true },
     { name: p.roles.length > 1 ? 'Roles' : 'Role', value: p.roles.length ? p.roles.join(', ') : 'Any', inline: true },
@@ -40,8 +41,8 @@ export function recruitPostMessage(p: RecruitPost, siteUrl: string): MessagePayl
   if (p.availability) fields.push({ name: 'When they play', value: p.availability, inline: false })
   const teamUrl = `${siteUrl}/teams/${p.teamId}`
   return {
-    content: `**${p.teamName}** [${p.teamTag}] is looking for ${lookingForText(p.lookingFor)}`,
-    allowed_mentions: { parse: [] },
+    content: `${freeAgentRoleId ? `<@&${freeAgentRoleId}> ` : ''}**${p.teamName}** [${p.teamTag}] is looking for ${lookingForText(p.lookingFor)}`,
+    allowed_mentions: freeAgentRoleId ? { parse: [], roles: [freeAgentRoleId] } : { parse: [] },
     embeds: [
       halEmbed({
         title: `${p.teamName} [${p.teamTag}]`,

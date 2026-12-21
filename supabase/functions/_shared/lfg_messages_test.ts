@@ -24,20 +24,37 @@ Deno.test('lfg post shows the player, never pings, and has the invite button', (
   assertEquals((msg.components![0] as any).components[0].custom_id, 'lfg:invite:u1')
 })
 
-Deno.test('the modal has at most 5 inputs and prefills when editing', () => {
+Deno.test('the modal has at most 5 fields, a role dropdown, and prefills when editing', () => {
   const m = lfgModal({ role: 'AR', availability: null, note: 'hi' })
   assertEquals(m.components.length <= 5, true)
   // deno-lint-ignore no-explicit-any
-  assertEquals((m.components[0]!.components[0] as any).value, 'AR')
+  const role = m.components[0]!.component as any
+  assertEquals(role.type, 3)
+  assertEquals(role.options.map((o: { value: string }) => o.value), ['any', 'AR', 'SMG', 'Flex'])
+  assertEquals(role.options.find((o: { default: boolean }) => o.default).value, 'AR')
   // deno-lint-ignore no-explicit-any
-  assertEquals('value' in (m.components[1]!.components[0] as any), false)
+  assertEquals('value' in (m.components[1]!.component as any), false)
+  // deno-lint-ignore no-explicit-any
+  assertEquals((m.components[2]!.component as any).value, 'hi')
 })
 
-Deno.test('modal values are read by custom_id', () => {
+Deno.test('a new post defaults the dropdown to Any role', () => {
+  // deno-lint-ignore no-explicit-any
+  const role = lfgModal(null).components[0]!.component as any
+  assertEquals(role.options.find((o: { default: boolean }) => o.default).value, 'any')
+})
+
+Deno.test('modal values are read from labels and older action rows', () => {
   assertEquals(
-    modalValues([{ type: 1, components: [{ type: 4, custom_id: 'role', value: 'Flex' }] }, { type: 1, components: [{ type: 4, custom_id: 'note', value: '' }] }]),
-    { role: 'Flex', note: '' },
+    modalValues([
+      { type: 18, component: { type: 3, custom_id: 'role', values: ['Flex'] } },
+      { type: 18, component: { type: 4, custom_id: 'availability', value: 'Weeknights' } },
+      { type: 1, components: [{ type: 4, custom_id: 'note', value: '' }] },
+    ]),
+    { role: 'Flex', availability: 'Weeknights', note: '' },
   )
+  assertEquals(modalValues([{ type: 18, component: { type: 3, custom_id: 'role', values: ['any'] } }]), { role: '' })
+  assertEquals(modalValues([{ type: 18, component: { type: 3, custom_id: 'role', values: [] } }]), { role: '' })
 })
 
 Deno.test('/lfg is registered with post and remove', () => {

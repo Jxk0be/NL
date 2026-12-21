@@ -50,39 +50,72 @@ export function lfgPostMessage(p: LfgPost, siteUrl: string): MessagePayload {
   }
 }
 
-/** The /lfg post modal (Discord allows 5 inputs; RL uses 3), prefilled when editing. */
+/** Roles in the modal's dropdown, as on the site's free agent form (`any` saves no role). */
+export const LFG_ROLES = [
+  { value: 'any', label: 'Any role' },
+  { value: 'AR', label: 'AR' },
+  { value: 'SMG', label: 'SMG' },
+  { value: 'Flex', label: 'Flex (AR or SMG)' },
+] as const
+
+/**
+ * The /lfg post modal (Discord allows 5 fields; RL uses 3), prefilled when editing. Each field is a
+ * Label component (type 18) so the role can be a dropdown (string select, type 3) like the site's.
+ */
 export function lfgModal(existing: { role: string | null; availability: string | null; note: string | null } | null) {
   const input = (custom_id: string, label: string, style: 1 | 2, max: number, value: string | null, placeholder: string) => ({
-    type: 1,
-    components: [
-      {
-        type: 4,
-        custom_id,
-        label,
-        style,
-        required: false,
-        max_length: max,
-        placeholder,
-        ...(value ? { value } : {}),
-      },
-    ],
+    type: 18,
+    label,
+    component: {
+      type: 4,
+      custom_id,
+      style,
+      required: false,
+      max_length: max,
+      placeholder,
+      ...(value ? { value } : {}),
+    },
   })
+  const role = LFG_ROLES.some((r) => r.value === existing?.role) ? existing!.role! : 'any'
   return {
     custom_id: 'lfg:post',
     title: existing ? 'Edit your free agent post' : 'Post as a free agent',
     components: [
-      input('role', 'Preferred role (AR, SMG or Flex)', 1, 5, existing?.role ?? null, 'Flex'),
+      {
+        type: 18,
+        label: 'Preferred role',
+        component: {
+          type: 3,
+          custom_id: 'role',
+          required: false,
+          min_values: 0,
+          max_values: 1,
+          placeholder: 'Any role',
+          options: LFG_ROLES.map((r) => ({ ...r, default: r.value === role })),
+        },
+      },
       input('availability', 'Availability', 1, 280, existing?.availability ?? null, 'Weeknights after 8 PM ET'),
       input('note', 'About you', 2, 1000, existing?.note ?? null, 'Experience, comms, what you want in a team'),
     ],
   }
 }
 
-/** Values from a modal submit: { custom_id: value }. */
+type SubmittedField = { custom_id?: string; value?: string; values?: string[] }
+
+/**
+ * Values from a modal submit: { custom_id: value }. Reads Label components ({ component }) and the
+ * older action rows ({ components: [...] }); a select gives its first value, `any` or none = ''.
+ */
 export function modalValues(components: unknown[] | undefined): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const row of (components ?? []) as { components?: { custom_id?: string; value?: string }[] }[]) {
-    for (const c of row.components ?? []) if (c.custom_id) out[c.custom_id] = c.value ?? ''
+  const read = (c: SubmittedField) => {
+    if (!c.custom_id) return
+    const v = c.values ? (c.values[0] ?? '') : (c.value ?? '')
+    out[c.custom_id] = c.values && v === 'any' ? '' : v
+  }
+  for (const row of (components ?? []) as { component?: SubmittedField; components?: SubmittedField[] }[]) {
+    if (row.component) read(row.component)
+    for (const c of row.components ?? []) read(c)
   }
   return out
 }

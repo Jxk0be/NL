@@ -72,10 +72,7 @@ bot makes those in step 8.
 | **INFO**            | #start-here 🔒                   | ✍️                                                                                 | —                     |
 |                     | #rules 🔒                        | ✍️                                                                                 | —                     |
 |                     | #announcements 🔒                | staff + 🤖 season posts, "Now live", Monday recap                                  | #announcements        |
-| **LEAGUE**          | #team-rosters 🔒                 | 🤖 one post per approved team                                                      | #team-rosters         |
-|                     | #standings 🔒                    | 🤖 the league table                                                                | #standings            |
-|                     | #match-schedule 🔒               | 🤖 one post per week                                                               | #match-schedule       |
-|                     | #results 🔒                      | 🤖 confirmed results                                                               | #results              |
+| **LEAGUE**          | #results 🔒                      | 🤖 confirmed results, pinging both teams                                           | #results              |
 |                     | #player-of-the-week 🔒           | 🤖 Mondays at noon ET                                                              | #player-of-the-week   |
 |                     | #achievements 🔒 (optional)      | 🤖 Epic and Legendary unlocks, every 10th level                                    | #achievements         |
 |                     | #pickem 🔒 (optional)            | 🤖 Pick'em opening, last call and results (else in #announcements)                 | #pickem               |
@@ -99,8 +96,8 @@ bot makes those in step 8.
 
 1. Log in on the site → **Admin → Discord** → **Channels** card.
 2. For each field, right-click the matching channel in Discord → **Copy Channel ID** → paste.
-   The main fields: #announcements, #results, #free-agents, #disputes, #admin-only, #team-applications (optional), #team-rosters,
-   #standings, #match-schedule, #sub-board, #player-of-the-week, #achievements (optional), #pickem (optional). Press **Save channels**.
+   The main fields: #announcements, #results, #free-agents, #disputes, #admin-only, #team-applications (optional),
+   #sub-board, #player-of-the-week, #achievements (optional), #pickem (optional). Press **Save channels**.
 
 ### Step 8: Let the bot build its roles
 
@@ -187,8 +184,8 @@ Then the restrictions:
    Set the channel topics from part 3.
 2. Admin → Discord → **Post channel guides**. The bot pins a "how this channel works" message (with the
    commands that work there) in #free-agents, #results, #disputes, #achievements, #admin-only and every team channel.
-3. The live boards (#team-rosters, #standings, #match-schedule, #sub-board, #player-of-the-week) fill
-   in by themselves within 5 minutes once there's data: approved teams, a running season, results.
+3. The live boards (#sub-board, #player-of-the-week) fill in by themselves within 5 minutes once
+   there's data: a team short for a match, last week's caster stats.
 
 ### Step 12: Invite link and website
 
@@ -228,7 +225,7 @@ A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to 
 • New teams can only register while signups are open. Mid-season, join a team through an invite.
 
 ## Around the server
-📋 #team-rosters · 🏆 #standings · 📅 #match-schedule · ✅ #results · ⭐ #player-of-the-week
+✅ #results · ⭐ #player-of-the-week · `/standings` for the table · `/team` for any team's roster
 🆘 #sub-board: teams short for a match. Not on a team? Press **I'm available**.
 ⏰ Match times: every Monday the bot opens a matchup channel for each match. Captains pick a time with `/schedule` or on the match page.
 
@@ -321,7 +318,7 @@ Breaking a GA costs your team the map unless the rulebook lists another penalty 
 
 ```
 # Teams recruiting
-Teams looking for a starter or a sub. The bot posts them here.
+Teams looking for a starter or a sub. The bot posts them here and pings @Free Agent when a new one goes up.
 
 **Players:** press **I'm interested** on a card. The team's captains get a ping in their team channel, and if they want you the invite comes to your DMs and your profile with Accept / Decline.
 **Captains:** post from **My team → Looking for players** on the site: https://riftleague.netlify.app/my-team. One post per team; edit it there. It comes down by itself once the spot is filled.
@@ -333,12 +330,12 @@ All posts are also on https://riftleague.netlify.app/teams-recruiting. Not seein
 
 ```
 # Sub board
-When a team marks players out of a match and drops below 4, the bot posts here.
+When a team marks players out of a match and drops below 4, the bot posts here and pings @Free Agent.
 
 **Free agents:** not on a team this season? Press **I'm available** on a post. The captain is told, picks a sub on the match page, you accept in your DMs, and an admin approves (rule 4.3).
 **Can't make it after all?** Press **Withdraw**.
 
-Posts disappear once the team is covered or the match starts.
+Once a team has its sub, the post changes to show who took the spot and stays here. Posts nobody filled disappear when the match starts.
 ```
 
 ### #clips (pin this)
@@ -381,9 +378,6 @@ saved, nothing is posted, and what was unlocked meanwhile is not posted later.
 | #start-here         | New here? Log in on the site with Discord and your roles set themselves up.                                                            |
 | #rules              | Short version here, official rulebook on the site.                                                                                     |
 | #announcements      | League news from staff and the bot.                                                                                                    |
-| #team-rosters       | Every approved team, kept up to date by the bot.                                                                                       |
-| #standings          | The live league table. Updated after every confirmed result.                                                                          |
-| #match-schedule     | This week's matches in your time zone, with results as they land.                                                                      |
 | #results            | Confirmed results, posted by the bot. Wrong? Captains /dispute in your team channel.                                                   |
 | #player-of-the-week | Monday noon ET: last week's top performer.                                                                                             |
 | #achievements       | Epic and Legendary unlocks and every 10th level, posted by the bot.                                                                    |
@@ -398,7 +392,7 @@ saved, nothing is posted, and what was unlocked meanwhile is not posted later.
 
 - **Server Settings → Safety Setup / Onboarding → Rules Screening:** paste the six server rules so new
   members accept them before they can talk.
-- **Onboarding → Default channels:** #start-here, #rules, #announcements, #general, #free-agents, #match-schedule, #standings.
+- **Onboarding → Default channels:** #start-here, #rules, #announcements, #general, #free-agents, #results.
 - **Server Settings → Overview:** banner can use `apps/web/public/og.png`.
 - **Invite link:** Server name → Invite People → Edit invite link → Expire After: **Never**, then put
   it in Netlify as `VITE_DISCORD_INVITE_URL`.

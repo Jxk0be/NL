@@ -81,9 +81,6 @@ export const CHANNEL_KEYS = [
   'audit',
   'integrity',
   'applications',
-  'rosters',
-  'standings',
-  'schedule',
   'subs',
   'potw',
   'achievements',
@@ -92,8 +89,8 @@ export const CHANNEL_KEYS = [
 ] as const
 export type ChannelKey = (typeof CHANNEL_KEYS)[number]
 /**
- * Channel ids set in Admin -> Discord. lfg is #free-agents, recruiting is #teams-recruiting; rosters/standings/schedule/subs/potw
- * are the live boards (#team-rosters, #standings, #match-schedule, #sub-board, #player-of-the-week).
+ * Channel ids set in Admin -> Discord. lfg is #free-agents, recruiting is #teams-recruiting; subs/potw are the live boards
+ * (#sub-board, #player-of-the-week). #team-rosters, #standings and #match-schedule were removed Dec 21, 2026.
  * audit is #audit-log (every manual staff action, audit_feed.ts).
  * integrity is #integrity (Player Integrity flags, integrity_feed.ts; created by the bot under #admin-only's category).
  * applications is the private #team-applications channel (application_flow.ts); without it those posts go to #admin-only.
@@ -123,6 +120,13 @@ export async function loadStaffRoleId(db: SupabaseClient): Promise<string | null
   const { data } = await db.from('app_settings').select('value').eq('key', 'discord').maybeSingle()
   // deno-lint-ignore no-explicit-any
   return ((data?.value as any)?.roles?.staff as string | undefined) ?? null
+}
+
+/** The Free Agent role (app_settings.discord.roles.free_agent), pinged by new #sub-board and #teams-recruiting posts. */
+export async function loadFreeAgentRoleId(db: SupabaseClient): Promise<string | null> {
+  const { data } = await db.from('app_settings').select('value').eq('key', 'discord').maybeSingle()
+  // deno-lint-ignore no-explicit-any
+  return ((data?.value as any)?.roles?.free_agent as string | undefined) ?? null
 }
 
 export async function loadChannels(db: SupabaseClient): Promise<ChannelSettings> {

@@ -23,10 +23,15 @@ describe('rescheduleProblem', () => {
   it('rejects the following week', () => {
     expect(rescheduleProblem(zonedToUtc('2027-03-15', '00:30'), match, undefined, now)).toMatch(/same league week/)
   })
-  it('rejects requests within 24 hours of the default time', () => {
-    const late = zonedToUtc('2027-03-09', '22:00').getTime()
+  it('rejects requests within 8 hours of the default time', () => {
+    const late = zonedToUtc('2027-03-10', '14:00').getTime()
     expect(canReschedule(defaultAt, late)).toBe(false)
-    expect(rescheduleProblem(zonedToUtc('2027-03-11', '21:00'), match, undefined, late)).toMatch(/24 hours/)
+    expect(rescheduleProblem(zonedToUtc('2027-03-11', '21:00'), match, undefined, late)).toMatch(/8 hours/)
+  })
+  it('allows requests 9 hours before the default time', () => {
+    const early = zonedToUtc('2027-03-10', '12:00').getTime()
+    expect(canReschedule(defaultAt, early)).toBe(true)
+    expect(rescheduleProblem(zonedToUtc('2027-03-11', '21:00'), match, undefined, early)).toBeNull()
   })
   it('rejects the past and the current time', () => {
     expect(rescheduleProblem(new Date(now - 1000), match, undefined, now)).toMatch(/future/)

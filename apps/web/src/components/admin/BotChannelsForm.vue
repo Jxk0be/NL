@@ -16,7 +16,7 @@ const GROUPS: { title: string; fields: { key: keyof BotChannels; label: string; 
     title: 'Posts',
     fields: [
       { key: 'announcements', label: '#announcements', hint: 'Season announcements and "Now live" posts when a caster goes live.' },
-      { key: 'results', label: '#results', hint: 'Final scores, map by map, and the top performer.' },
+      { key: 'results', label: '#results', hint: 'Final scores, map by map, and the top performer, pinging both teams’ roles.' },
       { key: 'lfg', label: '#free-agents', hint: 'Free agent cards with an Invite to team button. Players post with the buttons on the pinned guide.' },
       { key: 'recruiting', label: '#teams-recruiting', hint: "Teams' recruiting posts from My team, with an I'm interested button. Removed when the spot fills." },
       { key: 'achievements', label: '#achievements', hint: 'Optional: Epic and Legendary unlocks and every 10th level, one post per player. No pings.' },
@@ -32,9 +32,6 @@ const GROUPS: { title: string; fields: { key: keyof BotChannels; label: string; 
   {
     title: 'Live boards (kept up to date every 5 minutes)',
     fields: [
-      { key: 'rosters', label: '#team-rosters', hint: 'One post per approved team, edited when the roster changes.' },
-      { key: 'standings', label: '#standings', hint: 'One table per division, updated after every result.' },
-      { key: 'schedule', label: '#match-schedule', hint: "This week's matches and results, one post per week." },
       { key: 'subs', label: '#sub-board', hint: "Teams short for a match. Free agents press I'm available; the captain is told." },
       { key: 'potw', label: '#player-of-the-week', hint: "Monday at noon ET: last week's best K/D from caster stats (2+ maps), plus two mentions." },
     ],

@@ -77,7 +77,7 @@ export const COMMANDS: CommandDefinition[] = [
   },
   {
     name: 'reschedule',
-    description: 'Ask the other team to move a fixed-time match (captains, 24h before the default time)',
+    description: 'Ask the other team to move a fixed-time match (captains, 8h before the default time)',
     type: 1,
     dm_permission: false,
     options: [

@@ -44,6 +44,20 @@ Deno.test('results bold the winner and list maps and the top performer', () => {
   assertEquals(msg.allowed_mentions, { parse: [] })
 })
 
+Deno.test('results ping both teams\' roles, forfeits too', () => {
+  const won = resultMessage(
+    { ...match, status: 'confirmed', homeSeries: 2, awaySeries: 0, winnerTeamId: 'h', forfeitTeamId: null },
+    [],
+    null,
+    'https://hsl.example',
+    ['11', '22'],
+  )
+  assertEquals(won.content, '<@&11> <@&22>')
+  assertEquals(won.allowed_mentions, { parse: [], roles: ['11', '22'] })
+  const ff = resultMessage({ ...match, status: 'forfeit', homeSeries: null, awaySeries: null, winnerTeamId: 'a', forfeitTeamId: 'h' }, [], null, 'https://x', ['11', '22'])
+  assertEquals(ff.allowed_mentions, { parse: [], roles: ['11', '22'] })
+})
+
 Deno.test('forfeits say who won by forfeit', () => {
   const msg = resultMessage({ ...match, status: 'forfeit', homeSeries: null, awaySeries: null, winnerTeamId: 'a', forfeitTeamId: 'h' }, [], null, 'https://hsl.example')
   assertEquals(msg.embeds![0]!.description!.startsWith('**Gatekeepers** wins by forfeit'), true)

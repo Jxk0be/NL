@@ -1,11 +1,11 @@
 /**
- * Reschedule rules (rulebook: agree 24h before the default time, play in the same league week).
+ * Reschedule rules (rulebook: agree 8h before the default time, play in the same league week).
  * Mirrors request_reschedule() / reschedule_requests_guard() so the form can explain problems
  * before submitting; the database is the real check.
  */
 import { leagueWeekBounds, LEAGUE_TZ } from './time'
 
-export const RESCHEDULE_CUTOFF_MS = 24 * 3600_000
+export const RESCHEDULE_CUTOFF_MS = 8 * 3600_000
 
 /** True while a reschedule can still be requested or accepted. */
 export function canReschedule(defaultAt: string, now = Date.now()): boolean {
@@ -20,7 +20,7 @@ export function rescheduleProblem(
   now = Date.now(),
 ): string | null {
   if (Number.isNaN(proposed.getTime())) return 'Choose a date and time.'
-  if (!canReschedule(match.defaultAt, now)) return 'Too late: reschedules must be agreed 24 hours before the default time.'
+  if (!canReschedule(match.defaultAt, now)) return 'Too late: reschedules must be agreed 8 hours before the default time.'
   if (proposed.getTime() <= now) return 'The new time must be in the future.'
   const { start, end } = leagueWeekBounds(match.defaultAt, tz)
   if (proposed < start || proposed >= end) return 'The new time must be in the same league week, by Sunday 11:59 PM ET.'

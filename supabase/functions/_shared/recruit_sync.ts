@@ -6,6 +6,7 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { discordErrorCode, editMessage, sendMessage, UNKNOWN_CHANNEL, UNKNOWN_MESSAGE } from './discord.ts'
 import { deleteLfgMessage } from './lfg_sync.ts'
+import { loadFreeAgentRoleId } from './match_data.ts'
 import { interestNotice, recruitPostMessage, type LookingFor, type RecruitPost } from './recruit_messages.ts'
 
 interface StoredRecruitPost extends RecruitPost {
@@ -64,7 +65,7 @@ export async function publishRecruit(db: SupabaseClient, postId: string, channel
     if (post.messageId) await setMessage(db, post.id, null, null)
     return
   }
-  const payload = recruitPostMessage(post, siteUrl)
+  const payload = recruitPostMessage(post, siteUrl, await loadFreeAgentRoleId(db))
   if (post.channelId && post.messageId) {
     try {
       await editMessage(post.channelId, post.messageId, payload)

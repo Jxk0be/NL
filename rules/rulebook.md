@@ -6,6 +6,7 @@ Effective: December 20, 2026
 
 Recent changes:
 
+- **Dec 21, 2026** Reschedule requests can be made and accepted up to 8 hours before the scheduled time (was 24 hours) (6.4, 6.5).
 - **Dec 20, 2026** Rulebook adopted for Rift League: Gold to Iridescent in two divisions, Open (Gold to Diamond) and Upper (Crimson and Iridescent); a fixed schedule with match times moved only by both teams agreeing with `/reschedule`; the ISO Nightshade is allowed (2.8, 2.9, 5.1, 5.2, 5.8, 5.9, 6.1–6.7, 8.4).
 
 ## 1. General
@@ -122,9 +123,9 @@ Recent changes:
 
 **6.3** If a team can't play at its scheduled time, a captain or co-captain may ask to move the match with `/reschedule` in Discord or on the match page, proposing a new time. The match moves only when the other team's captain or co-captain accepts. Times agreed anywhere else don't count (1.4).
 
-**6.4** A request must be made at least 24 hours before the scheduled time. The new time must be in the future and in the same league week, no later than Sunday 11:59 PM Eastern. A match can have only one request waiting for an answer at a time.
+**6.4** A request must be made at least 8 hours before the scheduled time. The new time must be in the future and in the same league week, no later than Sunday 11:59 PM Eastern. A match can have only one request waiting for an answer at a time.
 
-**6.5** If the other team declines, or the request hasn't been accepted 24 hours before the scheduled time, the match stays at its scheduled time. Nobody has to accept a request.
+**6.5** If the other team declines, or the request hasn't been accepted 8 hours before the scheduled time, the match stays at its scheduled time. Nobody has to accept a request.
 
 **6.6** A team that doesn't show up at the match time (the scheduled time, or the new one both teams agreed to) is late under 7.3: 15 minutes late forfeits the first map and 30 minutes late forfeits the series. A series forfeit counts toward the limit in 12.2.
 

@@ -9085,6 +9085,7 @@ export type Database = {
           needed: number
           opponent_name: string
           opponent_tag: string
+          requests: Json
           scheduled_at: string
           team_channel_id: string
           team_id: string

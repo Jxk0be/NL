@@ -70,6 +70,21 @@ begin
   end if;
   v_checks := v_checks + 2;
 
+  -- #sub-board: the spot is covered by requests, so the post stays as filled (needed <= 0) with both
+  -- players listed as asked, and nobody can volunteer any more (migration sub_board_filled).
+  if (select needed from public.sub_board() where match_id = v_match and team_id = v_ta) > 0
+     or (select jsonb_agg(r->>'state' order by r->>'state') from public.sub_board() sb, jsonb_array_elements(sb.requests) r
+          where sb.match_id = v_match and sb.team_id = v_ta) <> '["asked", "asked"]'::jsonb then
+    raise exception 'FAIL: sub board does not keep the filled post with both requests';
+  end if;
+  begin
+    perform public.volunteer_for_sub_as(fa[3], v_match, v_ta, true);
+    raise exception 'FAIL: volunteered for a filled spot';
+  exception when sqlstate 'P0001' then
+    if sqlerrm not like '%doesn''t need a sub%' then raise; end if;
+  end;
+  v_checks := v_checks + 2;
+
   -- A player from another team can't be marked out by this captain.
   set local role authenticated;
   begin
@@ -95,6 +110,12 @@ begin
     if sqlerrm like 'FAIL%' then raise; end if;
   end;
   reset role;
+  v_checks := v_checks + 1;
+
+  if (select jsonb_agg(r->>'state' order by r->>'state') from public.sub_board() sb, jsonb_array_elements(sb.requests) r
+       where sb.match_id = v_match and sb.team_id = v_ta) <> '["accepted", "approved"]'::jsonb then
+    raise exception 'FAIL: sub board request states wrong after accept and approval';
+  end if;
   v_checks := v_checks + 1;
 
   -- Check-in: the sub counts, players marked out don't, and they stay out once a sub is approved.

@@ -9,6 +9,7 @@ import { adminClient } from '../_shared/supabase.ts'
 import { sendMessage } from '../_shared/discord.ts'
 import { subBoard, volunteerNotice } from '../_shared/boards.ts'
 import { loadSubNeeds } from '../_shared/board_sync.ts'
+import { loadFreeAgentRoleId } from '../_shared/match_data.ts'
 
 const readable = (error: { code?: string; message: string }) =>
   error.code === 'P0001' ? error.message : 'Something went wrong. Try again in a minute.'
@@ -49,8 +50,8 @@ export const subsButton: Handler = {
       }
     }
 
-    // Redraw the post. If the team no longer needs anyone, the scheduler removes it on its next run.
-    if (need) return { kind: 'update', payload: subBoard(need, deps.siteUrl) }
+    // Redraw the post (same payload as the scheduler, so it isn't edited again on the next run).
+    if (need) return { kind: 'update', payload: subBoard(need, deps.siteUrl, await loadFreeAgentRoleId(db)) }
     return ephemeral(action === 'yes' ? "You're on the list." : "You're off the list.", 'success')
   },
 }

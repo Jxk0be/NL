@@ -165,11 +165,16 @@ export function resultMessage(
   maps: ResultMap[],
   top: TopPerformer | null,
   siteUrl: string,
+  /** Both teams' Discord roles: the post pings them (only the first post pings; an edited result doesn't). */
+  teamRoleIds: readonly string[] = [],
 ): MessagePayload {
+  const roles = [...new Set(teamRoleIds.filter(Boolean))]
+  const ping = (p: MessagePayload): MessagePayload =>
+    roles.length ? { ...p, content: roles.map((r) => `<@&${r}>`).join(' '), allowed_mentions: { parse: [], roles } } : p
   const winner = m.winnerTeamId === m.home.id ? m.home : m.winnerTeamId === m.away.id ? m.away : null
   const title = `${m.home.tag} vs ${m.away.tag} · ${weekLabel(m.week)}${m.division ? ` · ${m.division}` : ''}`
   if (m.status === 'forfeit' && m.doubleForfeit) {
-    return {
+    return ping({
       allowed_mentions: NO_PINGS,
       embeds: [
         halEmbed({
@@ -179,11 +184,11 @@ export function resultMessage(
 [Match page](${matchUrl(siteUrl, m.id)})`,
         }),
       ],
-    }
+    })
   }
   if (m.status === 'forfeit') {
     const loser = m.forfeitTeamId === m.home.id ? m.home : m.away
-    return {
+    return ping({
       allowed_mentions: NO_PINGS,
       embeds: [
         halEmbed({
@@ -192,7 +197,7 @@ export function resultMessage(
           description: `**${winner?.name ?? '?'}** wins by forfeit (${loser.name} forfeited).\n[Match page](${matchUrl(siteUrl, m.id)})`,
         }),
       ],
-    }
+    })
   }
   const side = (t: MsgTeam, score: number | null) => (winner?.id === t.id ? `**${t.name} ${score ?? 0}**` : `${t.name} ${score ?? 0}`)
   const fields = maps.map((x) => ({
@@ -204,7 +209,7 @@ export function resultMessage(
     const kd = top.deaths === 0 ? top.kills.toFixed(2) : (top.kills / top.deaths).toFixed(2)
     fields.push({ name: 'Top performer', value: `**${top.name}** (${top.team}) · ${kd} K/D, ${top.kills}–${top.deaths} over ${top.maps} ${top.maps === 1 ? 'map' : 'maps'}`, inline: false })
   }
-  return {
+  return ping({
     allowed_mentions: NO_PINGS,
     embeds: [
       halEmbed({
@@ -214,7 +219,7 @@ export function resultMessage(
         fields: fields.slice(0, 25),
       }),
     ],
-  }
+  })
 }
 
 /** Best K/D among players with at least one map. */
@@ -336,7 +341,7 @@ export function rescheduleOutcomeMessage(
     accepted: `✅ Accepted${by}. The match is now ${discordTime(r.proposedAt)}.`,
     declined: `❌ Declined${by}. The match stays at ${discordTime(m.scheduledAt)}.`,
     cancelled: `Canceled by ${asker.name}.`,
-    expired: `Expired: it wasn't answered 24 hours before the default time. The match stays at ${discordTime(m.scheduledAt)}.`,
+    expired: `Expired: it wasn't answered 8 hours before the default time. The match stays at ${discordTime(m.scheduledAt)}.`,
   }
   return {
     allowed_mentions: NO_PINGS,

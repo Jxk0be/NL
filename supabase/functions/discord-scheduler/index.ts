@@ -13,8 +13,7 @@
  *     team-scheduled matches from Monday 12:00 AM ET, 15 minutes before for fixed-time ones; plus
  *     48h/24h deadline reminders for matches with no agreed time (matchup_flow.ts).
  *
- * 3. Live boards (board_sync.ts): #team-rosters, #standings, #match-schedule, #sub-board and the
- *    weekly #player-of-the-week post, edited only when their content changes.
+ * 3. Live boards (board_sync.ts): #sub-board and the weekly #player-of-the-week post, edited only when their content changes.
  *
  * Every post is claimed in bot_events first, so overlapping runs never double-post.
  */
@@ -225,6 +224,12 @@ async function unreportedAlerts(ctx: Ctx, now: number) {
 }
 
 // ---- 2. Outbox --------------------------------------------------------------------------
+/** The teams' Discord roles, pinged by the #results post. A failed read just posts without pings. */
+async function teamRoleIds(ctx: Ctx, teamIds: string[]): Promise<string[]> {
+  const { data } = await ctx.db.from('teams').select('discord_role_id').in('id', teamIds)
+  return ((data ?? []) as { discord_role_id: string | null }[]).map((t) => t.discord_role_id).filter((r): r is string => !!r)
+}
+
 async function postResult(ctx: Ctx, matchId: string) {
   if (!ctx.channels.results) throw new Error('No #results channel set (Admin → Discord)')
   const m = await loadMatch(ctx.db, matchId)
@@ -259,6 +264,7 @@ async function postResult(ctx: Ctx, matchId: string) {
     rows.map((x) => ({ number: x.map_number, mode: x.mode?.name ?? 'Mode', map: x.map?.name ?? 'Map', homeScore: x.home_score, awayScore: x.away_score })),
     top,
     ctx.siteUrl,
+    await teamRoleIds(ctx, [m.home.id, m.away.id]),
   )
   // A changed result edits the original post instead of posting twice.
   const existing = await findEvent(ctx.db, matchId, null, 'result')

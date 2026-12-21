@@ -31,13 +31,13 @@ begin
   insert into public.teams (season_id, name, tag, captain_id, status) values (v_season, 'Bravo ' || left(gen_random_uuid()::text, 4), 'RSB', u[2], 'approved') returning id into v_b;
   insert into public.team_members (team_id, user_id) values (v_a, u[3]);
 
-  -- Match 1: next week's Wednesday 9 PM league time. Match 2: 20 hours from now.
+  -- Match 1: next week's Wednesday 9 PM league time. Match 2: 5 hours from now.
   v_next_week := date_trunc('week', now() at time zone v_tz) + interval '7 days';
   v_default := (v_next_week + interval '2 days 21 hours') at time zone v_tz;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
   values (v_season, 1, v_a, v_b, v_default, v_default) returning id into v_m1;
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at)
-  values (v_season, 2, v_a, v_b, now() + interval '20 hours', now() + interval '20 hours') returning id into v_m2;
+  values (v_season, 2, v_a, v_b, now() + interval '5 hours', now() + interval '5 hours') returning id into v_m2;
   -- Match 3 was played an hour ago and confirmed. Match 4 was two days ago.
   insert into public.matches (season_id, week, home_team_id, away_team_id, default_at, scheduled_at, status, home_series, away_series, winner_team_id, confirmed_at, result_source)
   values (v_season, 3, v_a, v_b, now() - interval '1 hour', now() - interval '1 hour', 'confirmed', 3, 1, v_a, now(), 'double_entry') returning id into v_m3;
@@ -49,10 +49,10 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u[1], 'role', 'authenticated')::text, true);
   set local role authenticated;
   begin
-    perform public.request_reschedule(v_m2, now() + interval '21 hours');
-    raise exception 'FAIL: request 20h before the match accepted';
+    perform public.request_reschedule(v_m2, now() + interval '6 hours');
+    raise exception 'FAIL: request 5h before the match accepted';
   exception when sqlstate 'P0001' then
-    if sqlerrm not like '%24 hours%' and sqlerrm not like '%same league week%' then raise; end if;
+    if sqlerrm not like '%8 hours%' and sqlerrm not like '%same league week%' then raise; end if;
   end;
   begin
     perform public.request_reschedule(v_m1, v_default + interval '7 days');

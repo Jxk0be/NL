@@ -51,3 +51,9 @@ Deno.test('interest notice pings only the captains', () => {
   assertEquals(msg.embeds![0]!.title, 'kairo is interested in joining')
   assertEquals(msg.embeds![0]!.description!.includes('(plays AR)'), true)
 })
+
+Deno.test('recruiting card pings the Free Agent role when it is set', () => {
+  const msg = recruitPostMessage(post, 'https://x', '42')
+  assertEquals(msg.content, '<@&42> **Night Owls** [NO] is looking for a sub')
+  assertEquals(msg.allowed_mentions, { parse: [], roles: ['42'] })
+})

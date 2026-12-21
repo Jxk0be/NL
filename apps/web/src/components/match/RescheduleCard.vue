@@ -88,7 +88,7 @@ const STATUS: Record<RescheduleRequest['status'], { label: string; variant: 'win
           </template>
           <UiButton v-else size="sm" variant="ghost" :disabled="busy" @click="cancel(pending)">Cancel request</UiButton>
         </div>
-        <p class="mt-2 text-xs text-muted">Unanswered requests expire 24 hours before the default time.</p>
+        <p class="mt-2 text-xs text-muted">Unanswered requests expire 8 hours before the default time.</p>
       </div>
 
       <template v-else-if="captainOf && open">
@@ -96,7 +96,7 @@ const STATUS: Record<RescheduleRequest['status'], { label: string; variant: 'win
         <form v-else class="flex flex-col gap-3" @submit.prevent="submit">
           <UiDateTimePicker v-model="proposed" label="New time" :min="min" :max="max" describedby="reschedule-help" />
           <p id="reschedule-help" class="text-xs text-muted">
-            Same league week only, by Sunday 11:59 PM ET, agreed at least 24 hours before the default time.
+            Same league week only, by Sunday 11:59 PM ET, agreed at least 8 hours before the default time.
           </p>
           <p v-if="problem" class="text-xs text-loss" role="alert">{{ problem }}</p>
           <div class="flex gap-2">

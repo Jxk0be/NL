@@ -1,30 +1,7 @@
 import { assert, assertEquals, assertNotEquals } from 'jsr:@std/assert@1'
-import { boardHash, potwPost, rosterBoard, scheduleBoard, standingsTable, subBoard, volunteerNotice, type ScheduleMatch } from './boards.ts'
+import { boardHash, potwPost, standingsTable, subBoard, volunteerNotice } from './boards.ts'
 
 const SITE = 'https://hsl.example'
-
-Deno.test('roster: captain first, starters and subs split, nobody pinged', () => {
-  const msg = rosterBoard(
-    {
-      id: 't1',
-      name: 'Vectorize',
-      tag: 'tV',
-      logoUrl: null,
-      division: 'Premier',
-      players: [
-        { name: 'ace', discordId: '1', role: 'starter', captain: false, coCaptain: false },
-        { name: 'boss', discordId: '2', role: 'starter', captain: true, coCaptain: false },
-        { name: 'benchy', discordId: null, role: 'sub', captain: false, coCaptain: false },
-      ],
-    },
-    SITE,
-  )
-  assertEquals(msg.allowed_mentions, { parse: [] })
-  const e = msg.embeds![0]!
-  assertEquals(e.title, '[tV] Vectorize')
-  assertEquals(e.fields![0]!.value.split('\n')[0], '**boss** <@2> · **Captain**')
-  assertEquals(e.fields![1]!.name, 'Subs (1)')
-})
 
 Deno.test('standings table: aligned columns and a playoff line', () => {
   const table = standingsTable(
@@ -41,31 +18,6 @@ Deno.test('standings table: aligned columns and a playoff line', () => {
   assert(lines[3]!.startsWith('─')) // line after the 2nd team
 })
 
-Deno.test('schedule: result, upcoming and canceled lines', () => {
-  const m = (id: string, status: string, at: string): ScheduleMatch => ({
-    id,
-    scheduledAt: at,
-    status,
-    home: { name: 'Alpha', tag: 'AAA' },
-    away: { name: 'Beta', tag: 'BBB' },
-    homeSeries: 3,
-    awaySeries: 1,
-  })
-  const d = scheduleBoard({ seasonName: 'Season 1', week: 2, matches: [m('b', 'scheduled', '2027-01-07T02:00:00Z'), m('a', 'confirmed', '2027-01-05T02:00:00Z'), m('c', 'cancelled', '2027-01-08T02:00:00Z')] }, SITE)
-  const lines = d.embeds![0]!.description!.split('\n')
-  assert(lines[0]!.startsWith('✅') && lines[0]!.includes('**3-1**'))
-  assert(lines[1]!.startsWith('<t:'))
-  assert(lines[2]!.startsWith('~~'))
-  const tbd = scheduleBoard({ seasonName: 'Season 1', week: 2, matches: [{ ...m('d', 'scheduled', '2027-01-11T00:00:00Z'), timeTbd: true }] }, SITE)
-  assert(tbd.embeds![0]!.description!.startsWith('🕓') && tbd.embeds![0]!.description!.includes('time TBD'))
-  // A full division week: whole lines only, and it says what's missing.
-  const full = scheduleBoard({ seasonName: 'Season 2', week: 2, division: 'RL Genesis', matches: Array.from({ length: 60 }, (_, i) => m(`m${i}`, 'scheduled', '2027-01-07T02:00:00Z')) }, SITE).embeds![0]!
-  assertEquals(full.title, 'Season 2 · Week 2 schedule · RL Genesis')
-  assert(full.description!.length <= 4096)
-  const shown = full.description!.split('\n').filter((l) => l.endsWith(')')).length
-  assert(shown >= 8 && full.description!.includes(`…and ${60 - shown} more on the site.`))
-})
-
 Deno.test('sub board: buttons carry match and team, volunteers listed', () => {
   const msg = subBoard(
     {
@@ -78,6 +30,7 @@ Deno.test('sub board: buttons carry match and team, volunteers listed', () => {
       scheduledAt: '2027-01-07T02:00:00Z',
       needed: 1,
       volunteers: [{ userId: 'u', discordId: '5', name: 'glare' }],
+      requests: [],
     },
     SITE,
   )
@@ -87,6 +40,48 @@ Deno.test('sub board: buttons carry match and team, volunteers listed', () => {
   assertEquals(msg.embeds![0]!.title, '[AAA] Alpha needs 1 emergency sub')
   assertEquals(msg.embeds![0]!.fields![0]!.value, '• **glare** <@5>')
   assertEquals(msg.allowed_mentions, { parse: [] })
+})
+
+const need = {
+  matchId: 'm1',
+  teamId: 't1',
+  teamName: 'Alpha',
+  teamTag: 'AAA',
+  opponentName: 'Beta',
+  opponentTag: 'BBB',
+  scheduledAt: '2027-01-07T02:00:00Z',
+  needed: 1,
+  volunteers: [],
+  requests: [],
+}
+
+Deno.test('sub board: an open spot pings the Free Agent role', () => {
+  const msg = subBoard(need, SITE, '42')
+  assertEquals(msg.content, '<@&42> **[AAA] Alpha** needs 1 emergency sub')
+  assertEquals(msg.allowed_mentions, { parse: [], roles: ['42'] })
+  assertEquals(msg.components!.length, 1)
+})
+
+Deno.test('sub board: a filled spot says who took it, drops the buttons and pings nobody', () => {
+  const msg = subBoard(
+    { ...need, needed: 0, requests: [{ userId: 'x', discordId: '9', name: 'Volt', state: 'accepted' as const }] },
+    SITE,
+    '42',
+  )
+  assertEquals(msg.content, '')
+  assertEquals(msg.allowed_mentions, { parse: [] })
+  assertEquals(msg.components, [])
+  assertEquals(msg.embeds![0]!.title, '[AAA] Alpha found its emergency sub')
+  const d = msg.embeds![0]!.description!
+  assert(d.includes('**Volt** accepted as emergency sub (waiting for staff approval)'))
+  assert(d.includes('**[AAA]** no longer needs an emergency sub for this match.'))
+})
+
+Deno.test('sub board: a filled spot still waiting on an answer says so', () => {
+  const msg = subBoard({ ...need, needed: 0, requests: [{ userId: 'x', discordId: null, name: 'Volt', state: 'asked' as const }] }, SITE)
+  const d = msg.embeds![0]!.description!
+  assert(d.includes("**Volt** was asked and hasn't answered yet"))
+  assert(d.includes("isn't looking for more subs while it waits"))
 })
 
 Deno.test('volunteer notice pings only the captains', () => {

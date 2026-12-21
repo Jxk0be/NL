@@ -1,9 +1,11 @@
 /**
- * Live board messages the scheduler keeps up to date: #team-rosters, #standings, #match-schedule,
- * #sub-board, plus the weekly #player-of-the-week post. Pure builders (no I/O), tested in
- * boards_test.ts. board_sync.ts loads the data and edits the messages only when the content changes.
+ * Live board messages the scheduler keeps up to date: #sub-board and the weekly
+ * #player-of-the-week post, plus the standings table /standings draws. Pure builders (no I/O),
+ * tested in boards_test.ts. board_sync.ts loads the data and edits the messages only when the
+ * content changes. (#team-rosters, #standings and #match-schedule were removed on Dec 21, 2026:
+ * /team and /standings answer those.)
  *
- * Boards never ping anyone (allowed_mentions is empty) except the Player of the Week winner.
+ * Boards ping only the Free Agent role (a new #sub-board post) and the Player of the Week winner.
  */
 import type { MessagePayload } from './discord.ts'
 import { halEmbed } from './embeds.ts'
@@ -11,55 +13,7 @@ import { discordTime } from './match_messages.ts'
 
 const NO_PINGS = { parse: [] as ('roles' | 'users' | 'everyone')[] }
 
-// ---- #team-rosters ---------------------------------------------------------------
-export interface RosterPlayer {
-  name: string
-  discordId: string | null
-  role: 'starter' | 'sub'
-  captain: boolean
-  coCaptain: boolean
-}
-
-export interface RosterTeam {
-  id: string
-  name: string
-  tag: string
-  logoUrl: string | null
-  division: string | null
-  players: RosterPlayer[]
-}
-
-function playerLine(p: RosterPlayer): string {
-  const badge = p.captain ? ' · **Captain**' : p.coCaptain ? ' · Co-captain' : ''
-  return `**${p.name}**${p.discordId ? ` <@${p.discordId}>` : ''}${badge}`
-}
-
-/** Captain first, then co-captain, then everyone else in roster order. */
-function rosterOrder(players: RosterPlayer[]): RosterPlayer[] {
-  const rank = (p: RosterPlayer) => (p.captain ? 0 : p.coCaptain ? 1 : 2)
-  return players.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p)
-}
-
-export function rosterBoard(t: RosterTeam, siteUrl: string): MessagePayload {
-  const ordered = rosterOrder(t.players)
-  const starters = ordered.filter((p) => p.role === 'starter')
-  const subs = ordered.filter((p) => p.role === 'sub')
-  const fields = [{ name: `Starters (${starters.length})`, value: starters.map(playerLine).join('\n') || 'None yet' }]
-  if (subs.length) fields.push({ name: `Subs (${subs.length})`, value: subs.map(playerLine).join('\n') })
-  return {
-    allowed_mentions: NO_PINGS,
-    embeds: [
-      halEmbed({
-        title: `[${t.tag}] ${t.name}`,
-        url: `${siteUrl}/teams/${t.id}`,
-        thumbnail: t.logoUrl ? { url: t.logoUrl } : undefined,
-        fields,
-      }),
-    ],
-  }
-}
-
-// ---- #standings -------------------------------------------------------------------
+// ---- Standings table (/standings) -------------------------------------------------------------------
 export interface StandingRow {
   rank: number
   tag: string
@@ -90,85 +44,6 @@ export function standingsTable(rows: StandingRow[], playoffLine: number | null):
   return '```\n' + lines.join('\n') + '\n```'
 }
 
-export function standingsBoard(
-  d: { divisionName: string; seasonName: string; rows: StandingRow[]; playoffTeams: number | null },
-  siteUrl: string,
-): MessagePayload {
-  return {
-    allowed_mentions: NO_PINGS,
-    embeds: [
-      halEmbed({
-        title: `${d.seasonName} standings`,
-        url: `${siteUrl}/standings`,
-        description: d.rows.length
-          ? `${standingsTable(d.rows, d.playoffTeams)}${d.playoffTeams ? `Top ${d.playoffTeams} make the playoffs (line above).` : ''}`
-          : 'No teams yet.',
-      }),
-    ],
-  }
-}
-
-// ---- #match-schedule --------------------------------------------------------------
-export interface ScheduleMatch {
-  id: string
-  scheduledAt: string
-  /** Team-scheduled with no agreed time: scheduledAt is the deadline. */
-  timeTbd?: boolean
-  status: string
-  home: { name: string; tag: string }
-  away: { name: string; tag: string }
-  homeSeries: number | null
-  awaySeries: number | null
-}
-
-function matchLine(m: ScheduleMatch, siteUrl: string): string {
-  const vs = `**[${m.home.tag}]** ${m.home.name} vs **[${m.away.tag}]** ${m.away.name}`
-  const link = `[match](${siteUrl}/matches/${m.id})`
-  switch (m.status) {
-    case 'confirmed':
-      return `✅ ${vs} · **${m.homeSeries ?? 0}-${m.awaySeries ?? 0}** · ${link}`
-    case 'forfeit':
-      return `🏳️ ${vs} · forfeit · ${link}`
-    case 'cancelled':
-      return `~~${vs}~~ · canceled`
-    case 'live':
-      return `🔴 ${vs} · live now · ${link}`
-    case 'awaiting_reports':
-    case 'disputed':
-      return `⏳ ${vs} · result pending · ${link}`
-    default:
-      if (m.timeTbd) return `🕓 ${vs} · time TBD, must start by ${discordTime(m.scheduledAt, 'f')} · ${link}`
-      return `${discordTime(m.scheduledAt, 'f')} · ${vs} · ${link}`
-  }
-}
-
-/** Room for the matches in the embed's description (Discord allows 4096 characters). */
-const SCHEDULE_MAX = 3900
-
-/** One message per league week (and per division when the season has several). Matches are listed by time. */
-export function scheduleBoard(d: { seasonName: string; week: number; division?: string | null; matches: ScheduleMatch[] }, siteUrl: string): MessagePayload {
-  const sorted = [...d.matches].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
-  const lines: string[] = []
-  let length = 0
-  for (const m of sorted) {
-    const line = matchLine(m, siteUrl)
-    length += line.length + 1
-    if (length > SCHEDULE_MAX) break
-    lines.push(line)
-  }
-  if (lines.length < sorted.length) lines.push(`…and ${sorted.length - lines.length} more on the site.`)
-  return {
-    allowed_mentions: NO_PINGS,
-    embeds: [
-      halEmbed({
-        title: `${d.seasonName} · Week ${d.week} schedule${d.division ? ` · ${d.division}` : ''}`,
-        url: `${siteUrl}/matches`,
-        description: `${lines.join('\n')}\n\nTimes show in your own time zone.`,
-      }),
-    ],
-  }
-}
-
 // ---- #sub-board -------------------------------------------------------------------
 export interface SubNeed {
   matchId: string
@@ -178,8 +53,20 @@ export interface SubNeed {
   opponentName: string
   opponentTag: string
   scheduledAt: string
+  /** Spots still open (0 or less = filled). */
   needed: number
   volunteers: { userId: string; discordId: string | null; name: string }[]
+  /** Live emergency sub requests for this match: asked (no answer yet), accepted (waiting for staff) or approved. */
+  requests: { userId: string; discordId: string | null; name: string; state: 'asked' | 'accepted' | 'approved' }[]
+}
+
+/** A sub post is filled once no spot is open; it then stays in the channel as a record. */
+export const subFilled = (n: Pick<SubNeed, 'needed'>) => n.needed <= 0
+
+function requestLine(r: SubNeed['requests'][number]): string {
+  if (r.state === 'approved') return `✅ **${r.name}** accepted as emergency sub (approved by staff)`
+  if (r.state === 'accepted') return `✅ **${r.name}** accepted as emergency sub (waiting for staff approval)`
+  return `⏳ **${r.name}** was asked and hasn't answered yet`
 }
 
 export const subButtons = (matchId: string, teamId: string) => ({
@@ -190,22 +77,56 @@ export const subButtons = (matchId: string, teamId: string) => ({
   ],
 })
 
-export function subBoard(n: SubNeed, siteUrl: string): MessagePayload {
+/**
+ * The #sub-board post for one team and match. While a spot is open it pings the Free Agent role
+ * (Discord only pings on the first post, never on edits) and has the volunteer buttons. Once filled,
+ * the same message says who took the spot and that the team no longer needs a sub, with no buttons.
+ */
+export function subBoard(n: SubNeed, siteUrl: string, freeAgentRoleId: string | null = null): MessagePayload {
+  const when = `vs **[${n.opponentTag}]** ${n.opponentName} · ${discordTime(n.scheduledAt, 'f')} (${discordTime(n.scheduledAt, 'R')})`
+  if (subFilled(n)) {
+    const waiting = n.requests.some((r) => r.state === 'asked')
+    const count = n.requests.length
+    return {
+      content: '',
+      allowed_mentions: NO_PINGS,
+      embeds: [
+        halEmbed({
+          title: `[${n.teamTag}] ${n.teamName} found ${count === 1 ? 'its emergency sub' : 'its emergency subs'}`,
+          url: `${siteUrl}/matches/${n.matchId}`,
+          description: [
+            when,
+            '',
+            ...n.requests.map(requestLine),
+            '',
+            waiting
+              ? `**[${n.teamTag}]** isn't looking for more subs while it waits for an answer.`
+              : `**[${n.teamTag}]** no longer needs an emergency sub for this match.`,
+          ].join('\n'),
+        }),
+      ],
+      components: [],
+    }
+  }
   const who = n.volunteers.length
     ? n.volunteers.map((v) => `• **${v.name}**${v.discordId ? ` <@${v.discordId}>` : ''}`).join('\n')
     : 'Nobody yet.'
+  const fields = [{ name: `Available (${n.volunteers.length})`, value: who.slice(0, 1024) }]
+  if (n.requests.length) fields.push({ name: 'Already found', value: n.requests.map(requestLine).join('\n').slice(0, 1024) })
+  const need = `needs ${n.needed} emergency sub${n.needed === 1 ? '' : 's'}`
   return {
-    allowed_mentions: NO_PINGS,
+    content: freeAgentRoleId ? `<@&${freeAgentRoleId}> **[${n.teamTag}] ${n.teamName}** ${need}` : '',
+    allowed_mentions: freeAgentRoleId ? { parse: [], roles: [freeAgentRoleId] } : NO_PINGS,
     embeds: [
       halEmbed({
-        title: `[${n.teamTag}] ${n.teamName} needs ${n.needed} emergency sub${n.needed === 1 ? '' : 's'}`,
+        title: `[${n.teamTag}] ${n.teamName} ${need}`,
         url: `${siteUrl}/matches/${n.matchId}`,
         description: [
-          `vs **[${n.opponentTag}]** ${n.opponentName} · ${discordTime(n.scheduledAt, 'f')} (${discordTime(n.scheduledAt, 'R')})`,
+          when,
           '',
           "Not on a team this season? Press **I'm available**. The captain picks from the list on the match page, you accept in your DMs, then an admin approves (rule 4.3).",
         ].join('\n'),
-        fields: [{ name: `Available (${n.volunteers.length})`, value: who.slice(0, 1024) }],
+        fields,
       }),
     ],
     components: [subButtons(n.matchId, n.teamId)],
