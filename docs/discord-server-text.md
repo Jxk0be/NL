@@ -2,7 +2,7 @@
 
 How to build the Rift League server from scratch and connect it to the bot and the
 site, in order. Part 1 is the walkthrough; parts 2–4 are copy-paste text and reference.
-Each text block is one Discord message (under the 2000-character limit). Replace `https://riftleague.netlify.app`
+Each text block is one Discord message (under the 2000-character limit). Replace `https://theriftleague.netlify.app`
 with the live site URL and `#channel` placeholders with real channel mentions.
 
 The website rulebook is the official version. The #rules summary quotes it by section number;
@@ -211,15 +211,20 @@ Then the restrictions:
 
 ```
 # Welcome to the Rift League 🕶️
-A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to Crimson** players. Best-of-3 series (Hardpoint, Hijack, Search & Destroy) twice a week, and it costs nothing to play.
+A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to Iridescent** players. Best-of-3 series (Hardpoint, Hijack, Search & Destroy) twice a week, and it costs nothing to play.
 
 ## Get set up (2 minutes)
-**1.** Log in on the site with Discord: https://riftleague.netlify.app/login
+**1.** Log in on the site with Discord: https://theriftleague.netlify.app/login
 **2.** Finish your profile: Activision ID, platform, and your rank (the higher of your peak last CoD and your current rank).
 **3.** Done. Your roles here update by themselves: **Free Agent** until you join a team, then your team's role and private text + voice channels.
 
+## How-to videos (about a minute each)
+▶️ Making a team: https://theriftleague.netlify.app/videos/rl-create-a-team.mp4
+▶️ Playing your match: https://theriftleague.netlify.app/videos/rl-match-day.mp4
+All videos: <https://theriftleague.netlify.app/guides>
+
 ## Find a team
-• Free agents: press **Post as free agent** on the pinned message in #free-agents. It also shows on https://riftleague.netlify.app/free-agents
+• Free agents: press **Post as free agent** on the pinned message in #free-agents. It also shows on https://theriftleague.netlify.app/free-agents
 • Captains: post what you need from **My team → Looking for players** (it shows in #teams-recruiting), invite from the site, or press **Invite to team** on a #free-agents card.
 • Players: press **I'm interested** on a #teams-recruiting card and the captains get a ping.
 • New teams can only register while signups are open. Mid-season, join a team through an invite.
@@ -227,7 +232,7 @@ A free-entry, NA-only Call of Duty: MW4 league on the CDL ruleset for **Gold to 
 ## Around the server
 ✅ #results · ⭐ #player-of-the-week · `/standings` for the table · `/team` for any team's roster
 🆘 #sub-board: teams short for a match. Not on a team? Press **I'm available**.
-⏰ Match times: every Monday the bot opens a matchup channel for each match. Captains pick a time with `/schedule` or on the match page.
+⏰ Match times are set by the league. Need another time? Both captains agree with `/reschedule` at least 8 hours before.
 
 Stuck? Type `/help` in any channel.
 ```
@@ -250,14 +255,14 @@ Breaking these can mean a warning, a mute, or removal from the server and the le
 
 ```
 # League rules: the short version
-The full rulebook is the official version: https://riftleague.netlify.app/rules
-Every staff action is public on the audit log: https://riftleague.netlify.app/audit-log
+The full rulebook is the official version: https://theriftleague.netlify.app/rules
+Every staff action is public on the audit log: https://theriftleague.netlify.app/audit-log
 
 **Eligibility**
 • North America only. PlayStation, Xbox or PC (2.1–2.2).
 • One account per Activision ID. Cheating devices = player banned permanently, team banned for the season (2.6, 11.1).
 • Players far above or below their division may be asked to show their previous rank; a misplaced player can be restricted from the season until an Admin places them (11.6).
-• Gold to Crimson only: the higher of your peak rank last CoD and your current rank. Iridescent needs an admin-approved exception; Bronze, Silver and Top 250 can't play. (2.8–2.10).
+• Gold to Iridescent only: the higher of your peak rank last CoD and your current rank. Bronze, Silver and Top 250 can't play (2.8–2.10).
 
 **Rosters**
 • Up to 4 starters + 3 subs. One team per player per season. Teams need 4 players to be approved (3.1–3.5).
@@ -290,7 +295,7 @@ Every staff action is public on the audit log: https://riftleague.netlify.app/au
 
 ```
 # In-game rules (GAs) and lobby settings
-Full list: https://riftleague.netlify.app/rules (section 8) · Map pool: https://riftleague.netlify.app/maps
+Full list: https://theriftleague.netlify.app/rules (section 8) · Map pool: https://theriftleague.netlify.app/maps
 
 **Weapons** (nothing else is allowed) (8.4)
 • AR: HAN 86 · SMG: VEL 46
@@ -321,9 +326,9 @@ Breaking a GA costs your team the map unless the rulebook lists another penalty 
 Teams looking for a starter or a sub. The bot posts them here and pings @Free Agent when a new one goes up.
 
 **Players:** press **I'm interested** on a card. The team's captains get a ping in their team channel, and if they want you the invite comes to your DMs and your profile with Accept / Decline.
-**Captains:** post from **My team → Looking for players** on the site: https://riftleague.netlify.app/my-team. One post per team; edit it there. It comes down by itself once the spot is filled.
+**Captains:** post from **My team → Looking for players** on the site: https://theriftleague.netlify.app/my-team. One post per team; edit it there. It comes down by itself once the spot is filled.
 
-All posts are also on https://riftleague.netlify.app/teams-recruiting. Not seeing a fit? Press **Post as free agent** in #free-agents so captains can find you.
+All posts are also on https://theriftleague.netlify.app/teams-recruiting. Not seeing a fit? Press **Post as free agent** in #free-agents so captains can find you.
 ```
 
 ### #sub-board (pin this)
@@ -361,7 +366,7 @@ Bug on the site? Include the page, what you pressed, and a screenshot.
 ```
 # Player of the Week
 Every Monday at noon ET the bot posts last week's top performer: best K/D with at least 2 maps played (ties go to kills), plus two honorable mentions. Stats are entered by the league's casters and count once a match result is confirmed.
-Full season stats: https://riftleague.netlify.app/leaderboard
+Full season stats: https://theriftleague.netlify.app/leaderboard
 ```
 
 ### #achievements

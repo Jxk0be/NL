@@ -27,6 +27,7 @@ import {
   playoffPairChanged,
   shouldOpenPlayoff,
 } from './playoff_channels.ts'
+import { guideVideoMessage } from './guide_videos.ts'
 import { loadRosterDiscordIds } from './match_data.ts'
 import { withMentions } from './match_messages.ts'
 import { matchupIntro, shouldOpenMatchup } from './matchup_messages.ts'
@@ -231,6 +232,8 @@ export async function syncMatchdayChannels(
           [...home, ...away],
         ),
       )
+      // The how-to video under the intro; never worth failing the channel over.
+      await sendMessage(ch.id, guideVideoMessage('match_day', siteUrl)).catch(() => undefined)
       opened++
     } catch (err) {
       await onError('matchday_open', m.id, err)

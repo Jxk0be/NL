@@ -82,6 +82,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Season recap' },
   },
   {
+    path: '/guides',
+    name: 'guides',
+    component: () => import('@/views/GuidesView.vue'),
+    meta: { title: 'How-to videos' },
+  },
+  {
     path: '/records',
     name: 'records',
     component: () => import('@/views/RecordsView.vue'),

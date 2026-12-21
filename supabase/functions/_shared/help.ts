@@ -7,6 +7,7 @@
  */
 import type { Embed } from './discord.ts'
 import { halEmbed } from './embeds.ts'
+import { guidePageUrl } from './guide_videos.ts'
 
 /** Channels the bot knows about. "team" is any private team channel. */
 export type ChannelKind = 'team' | 'lfg' | 'results' | 'disputes' | 'achievements' | 'announcements' | 'admin' | 'other'
@@ -45,7 +46,7 @@ function guideParts(kind: ChannelKind, siteUrl: string): { title: string; descri
       return {
         title: 'Your team channel',
         description:
-          'Private to your roster, league admins and the bot. Match reminders, check-in and forfeit notices land here. Match times are set in each week\'s matchup channel.',
+          'Private to your roster, league admins and the bot. Match reminders, check-in and forfeit notices land here.',
         fields: [
           {
             name: 'Match day',
@@ -55,6 +56,10 @@ function guideParts(kind: ChannelKind, siteUrl: string): { title: string; descri
               '15 minutes late loses map 1; 30 minutes late loses the series (7.3).',
           },
           { name: 'Captains and co-captains', value: CAPTAIN_COMMANDS },
+          {
+            name: 'How-to video',
+            value: `[How to play your match](${guidePageUrl('match_day', siteUrl)}) (1 min): match time, check-in, map veto and reporting.`,
+          },
           {
             name: 'Roster',
             value: `Invites, removals and team settings are on [My team](${siteUrl}/my-team). No limit on adds and drops until rosters lock (3.10).`,

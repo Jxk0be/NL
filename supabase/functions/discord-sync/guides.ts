@@ -8,6 +8,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { describeDiscordError, discordErrorCode, editMessage, pinMessage, sendMessage, UNKNOWN_CHANNEL, UNKNOWN_MESSAGE } from '../_shared/discord.ts'
 import { loadChannels } from '../_shared/match_data.ts'
 import { guideComponents, guideEmbed, type ChannelKind } from '../_shared/help.ts'
+import { guideVideoMessage } from '../_shared/guide_videos.ts'
 
 const KEY = 'discord_guides'
 
@@ -59,7 +60,10 @@ async function upsertGuide(
   }
 }
 
-/** The guide for a freshly created team channel. Never throws (a guide is not worth failing a sync). */
+/**
+ * The guide for a freshly created team channel, then the match-day how-to video under it.
+ * Never throws (a guide is not worth failing a sync).
+ */
 export async function postTeamGuide(db: SupabaseClient, channelId: string): Promise<void> {
   try {
     const ids = await loadIds(db)
@@ -68,6 +72,7 @@ export async function postTeamGuide(db: SupabaseClient, channelId: string): Prom
   } catch (err) {
     console.error('team guide failed', channelId, err)
   }
+  await sendMessage(channelId, guideVideoMessage('match_day', siteUrl())).catch((err) => console.error('team video failed', channelId, err))
 }
 
 /** Every league channel set in Admin → Discord, plus every live team channel. */

@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   Award,
   BookOpen,
+  CirclePlay,
   ClipboardList,
   ListOrdered,
   Repeat2,
@@ -41,6 +42,7 @@ export const navIcons: Record<NavIcon, Component> = {
   records: Award,
   awards: Medal,
   transactions: Repeat2,
+  guides: CirclePlay,
 }
 
 export function isNavActive(to: string, path: string): boolean {

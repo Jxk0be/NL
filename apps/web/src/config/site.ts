@@ -39,6 +39,7 @@ export type NavIcon =
   | 'records'
   | 'awards'
   | 'transactions'
+  | 'guides'
 
 export interface NavLink {
   label: string
@@ -108,6 +109,7 @@ export const navGroups: readonly NavGroup[] = [
     label: 'Play',
     items: [
       { label: "Pick'em", hint: 'Call the winners, free to enter', to: '/pickem', icon: 'pickem' },
+      { label: 'How-to videos', short: 'Videos', hint: 'Making a team and playing your matches', to: '/guides', icon: 'guides' },
     ],
   },
   {
