@@ -282,7 +282,7 @@ Every staff action is public on the audit log: https://theriftleague.netlify.app
 • The league sets every match time. Need another time? Both captains agree with `/reschedule` at least 8 hours before. Every match is a best-of-5 in CDL order: Hardpoint, S&D, Hijack, Hardpoint, S&D, first to 3 maps (5.3, 8.2, 6.1–6.5).
 • Standings rank by series win %. The top 8 make a single-elimination playoff played in one night (1v8, 4v5, 2v7, 3v6): quarterfinals and semifinals best-of-5 and the final best-of-7, all in CDL order (5.4, 5.8, 8.2).
 • To play in a playoff match you must be on your team's roster on the site and have played at least 1 regular-season match for that team (5.6).
-• Deadline: the match has to start by Sunday 7:00 PM Eastern. No agreed time = forfeit: the team that never proposed one loses 2–0, or both teams forfeit if neither (or both) did. Playoffs are played in one night from the time staff publish, each round straight after the last; the two teams in a round 1 or 2 match can agree on another time, no later than 6 PM Eastern on the playoff day, with /schedule or on the match page (6.6, 6.8).
+• Deadline: the match has to start by Sunday 7:00 PM Eastern. No agreed time = forfeit: the team that never proposed one loses 3–0, or both teams forfeit if neither (or both) did. Playoffs are played in one night from the time staff publish, each round straight after the last; the two teams in a round 1 or 2 match can agree on another time, no later than 6 PM Eastern on the playoff day, with /schedule or on the match page (6.6, 6.8).
 • Check in 15 minutes before: the captain picks exactly 4 players. 15 min late = lose map 1, 30 min late = lose the series (7.2–7.3).
 
 **After the match**
