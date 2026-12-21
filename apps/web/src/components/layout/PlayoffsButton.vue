@@ -64,7 +64,7 @@ const active = computed(() => isNavActive('/playoffs', route.path))
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 720;
-  font-stretch: 108%;
+  font-stretch: 98%;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }

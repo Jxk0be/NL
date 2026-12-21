@@ -58,7 +58,7 @@ import { site } from '@/config/site'
   padding: 0 0.8rem;
   font-family: var(--font-display);
   font-weight: 620;
-  font-stretch: 104%;
+  font-stretch: 100%;
   font-size: 0.9375rem;
   color: var(--color-muted);
 }
@@ -74,8 +74,8 @@ import { site } from '@/config/site'
   position: absolute;
   bottom: -1px;
   left: 0.8rem;
+  right: 0.8rem;
   z-index: 1;
-  width: 1.5rem;
   height: 3px;
   background: var(--color-accent);
 }

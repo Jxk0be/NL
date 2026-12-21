@@ -11,7 +11,7 @@ import { site } from '@/config/site'
  *  - full:   the artwork with the league name set under it on one line (login, footer). `size` is
  *            the artwork's height; the name adds about a fifth below it.
  *  - lockup: the emblem beside the name on one line (header and menus; default)
- * The name (Dec 21, 2026, replacing HSL's stacked, tracked-out caps): "Rift" in heavy expanded
+ * The name (Dec 21, 2026, replacing HSL's stacked, tracked-out caps): "Rift" in heavy, slightly wide
  * Archivo, "League" lighter and narrower beside it, sentence case, one baseline.
  *  - emblem: the face alone
  * The logo never animates. Files come from scripts/render-brand.py.
@@ -77,9 +77,9 @@ const nameSize = computed(() => Math.max(14, Math.round(props.size * 0.16)))
 }
 .brand-rift {
   color: var(--color-text);
-  font-weight: 880;
-  font-stretch: 125%;
-  letter-spacing: -0.045em;
+  font-weight: 860;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
 }
 .brand-league {
   color: var(--color-accent-strong);

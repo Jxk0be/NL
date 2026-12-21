@@ -113,7 +113,7 @@ const SPOKEN = { done: 'done', current: 'now', upcoming: 'to come' } as const
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 760;
-  font-stretch: 108%;
+  font-stretch: 98%;
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;

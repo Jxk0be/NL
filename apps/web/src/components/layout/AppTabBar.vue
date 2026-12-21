@@ -101,7 +101,7 @@ const moreActive = computed(
   font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 620;
-  font-stretch: 104%;
+  font-stretch: 100%;
   color: var(--color-faint);
 }
 .tab-link:hover {

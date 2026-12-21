@@ -114,7 +114,7 @@ async function login() {
   padding: 0 0.7rem;
   font-family: var(--font-display);
   font-weight: 620;
-  font-stretch: 104%;
+  font-stretch: 100%;
   font-size: 0.9375rem;
   letter-spacing: -0.005em;
   color: var(--color-muted);
@@ -137,8 +137,8 @@ async function login() {
   position: absolute;
   bottom: -1px;
   left: 0.7rem;
+  right: 0.7rem;
   z-index: 1;
-  width: 1.5rem;
   height: 3px;
   background: var(--color-accent);
 }
@@ -152,6 +152,7 @@ async function login() {
   .main-nav :deep(.nav-link.is-active::after),
   .main-nav :deep(.nav-link.is-open::after) {
     left: 0.95rem;
+    right: 0.95rem;
   }
 }
 </style>

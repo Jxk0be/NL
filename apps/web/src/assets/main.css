@@ -131,14 +131,14 @@
 }
 
 /*
- * Display headings: Archivo, heavy and a little expanded, in sentence case with tight tracking
+ * Display headings: Archivo, bold and a touch narrow, in sentence case with tight tracking
  * (Dec 21, 2026: replaced HSL's condensed uppercase Big Shoulders). Never set it in all caps.
  */
 @utility font-heading {
   font-family: var(--font-display);
-  font-weight: 760;
-  font-stretch: 110%;
-  letter-spacing: -0.018em;
+  font-weight: 700;
+  font-stretch: 96%;
+  letter-spacing: -0.015em;
 }
 
 /* Eyebrow with a short gold hairline in front (the text keeps its own color). */
@@ -271,9 +271,9 @@
 /* Giant page titles. */
 @utility title-xl {
   font-family: var(--font-display);
-  font-weight: 820;
-  font-stretch: 116%;
-  letter-spacing: -0.035em;
+  font-weight: 780;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
   font-size: clamp(2.375rem, 5.6vw, 4.5rem);
   line-height: 0.98;
   text-wrap: balance;
