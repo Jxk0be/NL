@@ -6,8 +6,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiCheckbox from '@/components/ui/UiCheckbox.vue'
 import type { Database } from '@/types/database'
 import type { SeasonPatch, SeasonStatus } from '@/composables/useSeasonAdmin'
-import { toZoned, zonedToUtc } from '@/lib/time'
-import { matchDays } from '@/lib/schedule'
+import { NIGHTS, toZoned, zonedToUtc } from '@/lib/time'
 
 type Season = Database['public']['Tables']['seasons']['Row']
 
@@ -86,8 +85,8 @@ function submit() {
     starts_on: form.startsOn || null,
     regular_weeks: Number(form.regularWeeks),
     matches_per_week: Number(form.matchesPerWeek),
-    // No night picker: the days follow from matches per week (the bot and site still read match_nights).
-    match_nights: matchDays(Number(form.matchesPerWeek)),
+    // No night picker: fixed schedules use every day (the bot and site still read match_nights).
+    match_nights: [...NIGHTS],
     match_time: `${form.matchTime}:00`,
     team_scheduling: form.teamScheduling,
     integrity_enabled: form.integrityEnabled,
@@ -118,7 +117,7 @@ function submit() {
           v-model="form.matchesPerWeek"
           type="number"
           label="Matches per week"
-          hint="1 to 7. Each team plays this many matches every week, and the schedule generator builds each week from it."
+          hint="1 to 7. Each team plays this many matches every week, spread over Monday to Sunday by the schedule generator."
         />
         <UiInput
           v-if="form.teamScheduling"

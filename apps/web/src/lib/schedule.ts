@@ -2,8 +2,10 @@
  * Regular-season schedule generator (circle-method round robin).
  *
  * The season has weeks × matches-per-week "rounds" (8 × 2 = 16). Fixed-time seasons spread each
- * week's rounds over set days (`matchDays`: 2 a week = Tue and Thu) at the season's match time;
- * team-scheduled seasons give every match that week's Sunday deadline instead (rule 6). Each round, every team plays once (or has
+ * week's matches over all seven days, Monday to Sunday, at the season's match time (`assignDays`:
+ * the same number of matches every day give or take one, no team twice on one day, a team's
+ * matches spread out); teams that can't make their day move it with a reschedule (both
+ * captains, same week). Team-scheduled seasons give every match that week's Sunday deadline instead (rule 6). Each round, every team plays once (or has
  * a bye when the team count is odd). The round robin needs n−1 rounds for n teams (n rounded up
  * to even); when that's fewer than the season's rounds, further cycles repeat it with home and
  * away swapped and the round order rotated, so repeat opponents are spread evenly.
@@ -29,28 +31,62 @@ export interface ScheduleOptions {
 }
 
 /**
- * The days a fixed-time week is played on, for 1–7 matches a week: spread out, weekdays first.
- * The settings form also saves these as `seasons.match_nights` (read by the bot and the phase
- * helpers), so nobody picks nights by hand any more.
+ * Days (0 = Monday … 6 = Sunday) for one week's matches, given round by round (each round = every
+ * team once). The week's matches are laid out in order across the seven days, so every day gets
+ * the same number give or take one. Later rounds are ordered by when their teams played earlier
+ * in the week, which keeps a team's matches about 7 / rounds days apart (2 a week: Mon and Thu,
+ * Tue and Fri, …). A team that would still play twice on one day is swapped with another match of
+ * the same round. With more than 7 rounds a week someone has to double up.
  */
-const DAY_SETS: Record<number, readonly Night[]> = {
-  1: ['wed'],
-  2: ['tue', 'thu'],
-  3: ['mon', 'wed', 'fri'],
-  4: ['mon', 'tue', 'thu', 'fri'],
-  5: ['mon', 'tue', 'wed', 'thu', 'fri'],
-  6: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
-  7: [...NIGHTS],
-}
-export function matchDays(perWeek: number): Night[] {
-  const n = Math.min(7, Math.max(1, Math.round(perWeek || 1)))
-  return [...DAY_SETS[n]!]
+export function assignDays(rounds: readonly (readonly [string, string])[][]): number[][] {
+  const total = rounds.reduce((n, r) => n + r.length, 0)
+  const seen = new Map<string, number[]>()
+  const avg = (t: string) => {
+    const d = seen.get(t)
+    return d?.length ? d.reduce((a, b) => a + b, 0) / d.length : null
+  }
+  let k = 0
+  const out = rounds.map((pairs) => {
+    const key = (i: number) => {
+      const xs = pairs[i]!.map(avg).filter((x): x is number => x !== null)
+      return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : i
+    }
+    const order = pairs.map((_, i) => i).sort((a, b) => key(a) - key(b) || a - b)
+    const days = Array<number>(pairs.length)
+    for (const i of order) days[i] = Math.floor((k++ * 7) / total)
+    pairs.forEach(([a, b], i) => {
+      for (const t of [a, b]) seen.set(t, [...(seen.get(t) ?? []), days[i]!])
+    })
+    return days
+  })
+
+  // Repair: a team on the same day twice swaps that match's day with another in its round.
+  const dayCount = (t: string, d: number) => {
+    let n = 0
+    rounds.forEach((pairs, r) => pairs.forEach((p, i) => (p.includes(t) && out[r]![i] === d ? n++ : 0)))
+    return n
+  }
+  const clashes = (r: number, i: number) => rounds[r]![i]!.some((t) => dayCount(t, out[r]![i]!) > 1)
+  for (let pass = 0; pass < 3; pass++) {
+    rounds.forEach((pairs, r) =>
+      pairs.forEach((_, i) => {
+        if (!clashes(r, i)) return
+        for (let j = 0; j < pairs.length; j++) {
+          if (j === i || out[r]![j] === out[r]![i]) continue
+          ;[out[r]![i], out[r]![j]] = [out[r]![j]!, out[r]![i]!]
+          if (!clashes(r, i) && !clashes(r, j)) return
+          ;[out[r]![i], out[r]![j]] = [out[r]![j]!, out[r]![i]!]
+        }
+      }),
+    )
+  }
+  return out
 }
 
 export interface GeneratedMatch {
   week: number // 1-based
   round: number // 1-based across the season
-  /** Fixed match night, or null when team-scheduled. */
+  /** The day it's played (fixed-time seasons), or null when team-scheduled. */
   night: Night | null
   date: string // YYYY-MM-DD in the league time zone
   defaultAt: string // ISO UTC instant (the deadline when team-scheduled)
@@ -116,8 +152,7 @@ export function roundRobin(teams: readonly string[]): [string, string][][] {
 export function generateSchedule(opts: ScheduleOptions): Schedule {
   if (opts.teamIds.length < 2) return { matches: [], byes: [] }
   const teamScheduled = Boolean(opts.playByTime)
-  const nights = matchDays(opts.perWeek)
-  const perWeek = nights.length
+  const perWeek = Math.min(7, Math.max(1, Math.round(opts.perWeek || 1)))
   const totalRounds = opts.weeks * perWeek
   const base = roundRobin(shuffle(opts.teamIds, opts.seed))
 
@@ -128,35 +163,44 @@ export function generateSchedule(opts: ScheduleOptions): Schedule {
   const balance = new Map<string, number>(opts.teamIds.map((id) => [id, 0]))
   const lastHome = new Map<string, boolean>()
 
-  for (let round = 0; round < totalRounds; round++) {
-    const cycle = Math.floor(round / base.length)
-    // Later cycles: rotate the round order so a cycle doesn't start with the same opponents.
-    const pairs = base[(round + cycle) % base.length]!
-    const week = Math.floor(round / perWeek)
-    const night = teamScheduled ? null : nights[round % nights.length]!
-    const date = night ? addDays(week1, week * 7 + NIGHTS.indexOf(night)) : addDays(week1, week * 7 + 6)
-    const defaultAt = zonedToUtc(date, night ? opts.matchTime : opts.playByTime!, opts.timezone).toISOString()
-    const playBy = teamScheduled ? defaultAt : null
-
-    for (const [a, b] of pairs) {
-      if (a === BYE || b === BYE) {
-        byes.push({ round: round + 1, teamId: a === BYE ? b : a })
-        continue
+  for (let week = 0; week < opts.weeks; week++) {
+    const rounds: { round: number; home: string; away: string }[][] = []
+    for (let round = week * perWeek; round < Math.min(totalRounds, (week + 1) * perWeek); round++) {
+      const cycle = Math.floor(round / base.length)
+      // Later cycles: rotate the round order so a cycle doesn't start with the same opponents.
+      const pairs = base[(round + cycle) % base.length]!
+      const games: { round: number; home: string; away: string }[] = []
+      for (const [a, b] of pairs) {
+        if (a === BYE || b === BYE) {
+          byes.push({ round: round + 1, teamId: a === BYE ? b : a })
+          continue
+        }
+        const ba = balance.get(a) ?? 0
+        const bb = balance.get(b) ?? 0
+        let aHome: boolean
+        if (ba !== bb) aHome = ba < bb
+        else if (lastHome.get(a) !== lastHome.get(b)) aHome = !lastHome.get(a) // alternate
+        else aHome = cycle % 2 === 0
+        const [home, away] = aHome ? [a, b] : [b, a]
+        balance.set(home, (balance.get(home) ?? 0) + 1)
+        balance.set(away, (balance.get(away) ?? 0) - 1)
+        lastHome.set(home, true)
+        lastHome.set(away, false)
+        games.push({ round: round + 1, home, away })
       }
-      const ba = balance.get(a) ?? 0
-      const bb = balance.get(b) ?? 0
-      let aHome: boolean
-      if (ba !== bb) aHome = ba < bb
-      else if (lastHome.get(a) !== lastHome.get(b)) aHome = !lastHome.get(a) // alternate
-      else aHome = cycle % 2 === 0
-      const [home, away] = aHome ? [a, b] : [b, a]
-      balance.set(home, (balance.get(home) ?? 0) + 1)
-      balance.set(away, (balance.get(away) ?? 0) - 1)
-      lastHome.set(home, true)
-      lastHome.set(away, false)
-      matches.push({ week: week + 1, round: round + 1, night, date, defaultAt, playBy, homeTeamId: home, awayTeamId: away })
+      rounds.push(games)
     }
+    const days = teamScheduled ? [] : assignDays(rounds.map((g) => g.map((x) => [x.home, x.away] as const)))
+    rounds.forEach((games, r) =>
+      games.forEach((g, i) => {
+        const night = teamScheduled ? null : NIGHTS[days[r]![i]!]!
+        const date = addDays(week1, week * 7 + (night ? NIGHTS.indexOf(night) : 6))
+        const defaultAt = zonedToUtc(date, night ? opts.matchTime : opts.playByTime!, opts.timezone).toISOString()
+        matches.push({ week: week + 1, round: g.round, night, date, defaultAt, playBy: teamScheduled ? defaultAt : null, homeTeamId: g.home, awayTeamId: g.away })
+      }),
+    )
   }
+  matches.sort((x, y) => x.defaultAt.localeCompare(y.defaultAt) || x.round - y.round)
   return { matches, byes }
 }
 

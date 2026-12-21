@@ -9,7 +9,7 @@ import MatchEditModal from './MatchEditModal.vue'
 import type { AdminTeam, Division } from '@/composables/useSeasonAdmin'
 import { useSeasonMatches, type AdminMatch } from '@/composables/useSeasonMatches'
 import { useToast } from '@/composables/useToast'
-import { generateSchedule, matchDays, scheduleSummary } from '@/lib/schedule'
+import { generateSchedule, scheduleSummary } from '@/lib/schedule'
 import { formatLeagueTime } from '@/lib/time'
 import type { Database } from '@/types/database'
 
@@ -61,8 +61,6 @@ const preview = computed(() => {
 const summary = computed(() =>
   preview.value ? scheduleSummary(preview.value, divTeams.value.map((t) => t.id)) : [],
 )
-const DAY_NAMES: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
-const dayNames = computed(() => matchDays(props.season.matches_per_week).map((d) => DAY_NAMES[d]).join(', '))
 const weeks = computed(() => Array.from({ length: props.season.regular_weeks }, (_, i) => i + 1))
 
 function cell(teamId: string, week: number) {
@@ -70,7 +68,7 @@ function cell(teamId: string, week: number) {
   const games = preview.value.matches
     .filter((m) => m.week === week && (m.homeTeamId === teamId || m.awayTeamId === teamId))
     .map((m) => (m.homeTeamId === teamId ? `vs ${teamName(m.awayTeamId)}` : `@ ${teamName(m.homeTeamId)}`))
-  const perWeek = matchDays(props.season.matches_per_week).length
+  const perWeek = props.season.matches_per_week
   const byes = preview.value.byes.filter((b) => b.teamId === teamId && Math.ceil(b.round / perWeek) === week)
   return [...games, ...byes.map(() => 'bye')]
 }
@@ -118,7 +116,7 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
         <span class="tnum">{{ divTeams.length }}</span> approved teams ·
         {{ season.regular_weeks }} weeks ·
         <template v-if="season.team_scheduling">{{ season.matches_per_week }} per week, teams pick the times, by Sunday {{ season.play_by_time.slice(0, 5) }} ET</template>
-        <template v-else>{{ season.matches_per_week }} per week ({{ dayNames }}) at {{ season.match_time.slice(0, 5) }} ET</template>
+        <template v-else>{{ season.matches_per_week }} per week, spread Monday to Sunday, at {{ season.match_time.slice(0, 5) }} ET</template>
       </p>
     </div>
 
@@ -209,8 +207,9 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
             {{ season.play_by_time.slice(0, 5) }} Eastern.
           </template>
           <template v-else>
-            Every week has {{ season.matches_per_week }} {{ season.matches_per_week === 1 ? 'match' : 'matches' }} per team ({{ dayNames }}) at
-            {{ season.match_time.slice(0, 5) }} Eastern, set from Matches per week in the season settings; daylight saving time is handled automatically.
+            Every team plays {{ season.matches_per_week }} {{ season.matches_per_week === 1 ? 'match' : 'matches' }} a week (Matches per week in the season settings),
+            spread over Monday to Sunday at {{ season.match_time.slice(0, 5) }} Eastern: about the same number each day, never twice in a day for a team. A
+            team that can't make its day moves the match with a reschedule (both captains agree, 8 hours ahead, same week).
           </template>
         </p>
       </section>

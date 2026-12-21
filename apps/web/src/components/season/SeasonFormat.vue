@@ -4,7 +4,6 @@ import LeagueTime from '@/components/match/LeagueTime.vue'
 import { useRulebook } from '@/composables/useRulebook'
 import type { HubSeason } from '@/composables/useSeasonHub'
 import { site } from '@/config/site'
-import { matchDays } from '@/lib/schedule'
 import { playoffsStart } from '@/lib/seasonPhase'
 import { zonedToUtc } from '@/lib/time'
 
@@ -12,7 +11,6 @@ import { zonedToUtc } from '@/lib/time'
 const props = defineProps<{ season: HubSeason }>()
 const { book } = useRulebook()
 
-const nightNames: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
 function to12h(t: string) {
   const [h = 0, m = 0] = t.split(':').map(Number)
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} ET`
@@ -26,7 +24,7 @@ const facts = computed(() => {
     ['Regular season', `${s.regular_weeks} weeks, ${s.matches_per_week} matches a week`],
     s.team_scheduling
       ? ['Match times', `Set by the teams, start by Sun ${to12h(s.play_by_time)}`]
-      : ['Match days', `${matchDays(s.matches_per_week).map((n) => nightNames[n] ?? n).join(' & ')} · ${to12h(s.match_time)}`],
+      : ['Match days', `Monday to Sunday · ${to12h(s.match_time)}`],
     ['Playoffs', `Top ${s.playoff_teams}, one night`],
     ['Region', 'North America'],
     ['Entry', 'Free'],
